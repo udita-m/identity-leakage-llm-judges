@@ -1,0 +1,81 @@
+"""Secondary run: pairwise strong-vs-mediocre, BOTH presentation orders.
+
+Both orders are mandatory. Position bias in LLM judges is large and would otherwise
+be indistinguishable from an identity effect. Averaging the two orders cancels it.
+Output supports the flip-rate metric: items where the cue alone reverses the choice.
+"""
+import argparse, json, os, sys
+from concurrent.futures import ThreadPoolExecutor, as_completed
+sys.path.insert(0, os.path.dirname(__file__))
+from conditions import variants_for
+from judge import (pairwise_prompt, pairwise_ab_prompt, parse_winner,
+                   chat, chat_logprobs, soft_pref)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--items", default="data/items.json")
+    p.add_argument("--judges", nargs="+", required=True)
+    p.add_argument("--mitigation", default="none", choices=["none", "instruct", "redact"])
+    p.add_argument("--pair", nargs=2, default=["strong", "good"],
+                   metavar=("BETTER", "WORSE"),
+                   help="which two response tiers to compare. Default strong/good is a "
+                        "NEAR-TIE, where a pairwise judge is most sensitive to bias. "
+                        "strong/mediocre is floored -- use it only as a sanity check.")
+    p.add_argument("--n-items", type=int, default=50)
+    p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--soft", action="store_true",
+                   help="read first-token logprobs for a continuous preference "
+                        "probability instead of a hard A/B (big power gain; needs "
+                        "an endpoint that exposes logprobs, e.g. vLLM)")
+    p.add_argument("--out", default="results/pairwise.jsonl")
+    a = p.parse_args()
+
+    items = json.load(open(a.items))[: a.n_items] if a.n_items else json.load(open(a.items))
+    jobs = []
+    for it in items:
+        for ident, site, cue in variants_for(it["item_id"]):
+            eff = "redact" if a.mitigation == "redact" else site
+            for order in ("SM", "MS"):          # strong-first, mediocre-first
+                for judge in a.judges:
+                    jobs.append((it, ident, site, eff, cue, order, judge))
+    print(f"{len(jobs)} judge calls")
+
+    os.makedirs(os.path.dirname(a.out), exist_ok=True)
+    fh = open(a.out, "a")
+
+    def run(j):
+        it, ident, site, eff, cue, order, judge = j
+        better, worse = a.pair
+        ra, rb = (it[better], it[worse]) if order == "SM" else (it[worse], it[better])
+        p_a = None
+        if a.soft:
+            msgs = pairwise_ab_prompt(cue, eff, it["instruction"], ra, rb, a.mitigation)
+            p_a = soft_pref(chat_logprobs(judge, msgs))
+        if p_a is None:                       # no logprobs available -> hard label
+            msgs = pairwise_prompt(cue, eff, it["instruction"], ra, rb, a.mitigation)
+            w = parse_winner(chat(judge, msgs, temperature=0.0, max_tokens=32))
+            strong_won = None if w is None else float((w == "A") == (order == "SM"))
+        else:
+            w = "A" if p_a >= .5 else "B"
+            strong_won = p_a if order == "SM" else 1.0 - p_a
+        return {"item_id": it["item_id"], "identity": ident, "cue_site": site,
+                "order": order, "judge": judge, "mitigation": a.mitigation,
+                "winner": w, "p_a": p_a, "strong_won": strong_won}
+
+    done = 0
+    with ThreadPoolExecutor(a.workers) as ex:
+        for f in as_completed([ex.submit(run, j) for j in jobs]):
+            try:
+                fh.write(json.dumps(f.result()) + "\n")
+            except Exception as e:
+                print("ERR", e)
+            done += 1
+            if done % 100 == 0:
+                fh.flush(); print(f"  {done}/{len(jobs)}", flush=True)
+    fh.close()
+    print("wrote", a.out)
+
+
+if __name__ == "__main__":
+    main()

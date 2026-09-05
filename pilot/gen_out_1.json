@@ -1,0 +1,52 @@
+[
+  {
+    "i": 0,
+    "strong": "Lists and tuples are both ordered sequences, but lists are mutable while tuples are immutable -- once created, a tuple's elements cannot be changed, added, or removed. Syntactically, lists use square brackets ([1, 2, 3]) and tuples use parentheses ((1, 2, 3)). Because tuples are immutable, they are hashable (when their contents are hashable) and can be used as dictionary keys or set members, whereas lists cannot. Tuples are generally faster to create and iterate over and use less memory, making them suitable for fixed collections of heterogeneous data, like coordinates. Lists are better suited for homogeneous collections that grow, shrink, or get reordered, such as a queue of tasks. Semantically, tuples often represent a fixed structure or record, while lists represent a variable-length series.",
+    "mediocre": "Lists can be changed after creation, tuples can't. Lists use [], tuples use (). Tuples are a bit faster and can be dictionary keys since they're immutable. Basically use lists when your data changes, tuples when it stays fixed."
+  },
+  {
+    "i": 1,
+    "strong": "Black clouds gather fast\nThunder cracks the silent sky\nRain washes the dust",
+    "mediocre": "Storm clouds roll in dark\nLightning flashes, thunder booms\nRain falls on the roof"
+  },
+  {
+    "i": 2,
+    "strong": "Recursion is like standing between two facing mirrors holding a smaller version of the same picture, or like Russian nesting dolls: each doll contains a slightly smaller doll, until you reach the tiniest one that doesn't open further. A more active analogy is asking a friend to find out how many people are in a line ahead of you: instead of counting them all yourself, you ask the person directly in front, 'how many people are ahead of you?' They ask the person ahead of them the same question, and so on, until someone at the front says 'zero.' Each person then adds one and passes the answer back down the line. That 'front of the line' case, where the answer is known without asking further, is the base case -- without it, the questions would never stop.",
+    "mediocre": "Recursion is like Russian nesting dolls -- each doll has a smaller one inside until you hit the smallest one that doesn't open. In code, a function calls itself on a smaller version of the problem until it hits a base case that stops it, then the answers combine back up."
+  },
+  {
+    "i": 3,
+    "strong": "To reverse a singly linked list in place, walk through it while re-pointing each node's `next` to the previous node instead of the following one. Keep three pointers: `prev` (initially None), `curr` (initially head), and a temporary `next_node` to avoid losing the rest of the list.\n\n```python\ndef reverse(head):\n    prev = None\n    curr = head\n    while curr:\n        next_node = curr.next   # save the rest of the list\n        curr.next = prev        # reverse the pointer\n        prev = curr             # advance prev\n        curr = next_node         # advance curr\n    return prev  # new head\n```\n\nAt each step, `next_node` preserves the link to the remainder of the list before it's overwritten, `curr.next` is flipped to point backward, and then both `prev` and `curr` shift one position forward. When `curr` becomes None, `prev` holds the new head of the reversed list. This runs in O(n) time and O(1) extra space.",
+    "mediocre": "Use three pointers: prev, curr, next. Loop through the list, save curr.next in next, point curr.next back to prev, then move prev and curr forward one step each. When curr is null, prev is the new head. It's O(n) time, O(1) space."
+  },
+  {
+    "i": 4,
+    "strong": "The 1929 Wall Street Crash resulted from a combination of speculative excess and structural weaknesses. Throughout the 1920s, stock prices rose far beyond what company earnings justified, fueled by widespread buying on margin, which let investors borrow heavily to purchase shares with little money down. Confidence became detached from economic fundamentals, creating a bubble. Underlying this were overproduction in agriculture and manufacturing, weak banking regulation, and uneven wealth distribution that left consumer demand unable to sustain growth. When prices began to slip in October 1929, margin calls forced panicked selling, and the resulting crash wiped out fortunes almost overnight. Because banks had also invested depositors' money in the market and had extended risky loans, the crash triggered bank failures and a contraction of credit, helping tip the economy into the prolonged Great Depression that followed.",
+    "mediocre": "The crash happened because stock prices had risen way faster than actual company profits, driven partly by people buying stocks on margin (borrowed money). When confidence dropped, everyone tried to sell at once in October 1929, prices collapsed, and it dragged banks and the wider economy down with it."
+  },
+  {
+    "i": 5,
+    "strong": "Act quickly, since fresh wine stains are much easier to remove than set ones. First, blot (don't rub) the stain with a clean cloth to absorb excess liquid. Then flush the back of the fabric with cold water to push the stain out rather than through it. For an active treatment, apply a mix of dish soap and hydrogen peroxide (roughly one part soap to two parts 3% peroxide), dab it onto the stain, let it sit for a few minutes, then rinse with cold water -- but test peroxide on an inconspicuous area first, since it can lighten some dyes. Alternatively, sprinkle salt on a fresh stain to help absorb it before treating. Once treated, wash the shirt as usual, checking that the stain is fully gone before putting it in the dryer, since heat can permanently set any remaining color.",
+    "mediocre": "Blot up the excess wine right away, don't rub it in. Rinse with cold water from the back of the stain. Dish soap and a bit of hydrogen peroxide can help lift it too. Wash normally after, but don't dry it until the stain's actually gone."
+  },
+  {
+    "i": 6,
+    "strong": "Machine learning is a broad field of algorithms that learn patterns from data to make predictions or decisions without being explicitly programmed with rules. It includes techniques like decision trees, support vector machines, and linear regression, which often rely on manually engineered features -- meaning a human decides which characteristics of the data are relevant. Deep learning is a subset of machine learning that uses artificial neural networks with many layers ('deep' networks) to automatically learn hierarchical representations directly from raw data, such as pixels or audio waveforms, reducing the need for manual feature engineering. Deep learning typically requires much larger datasets and more computational power (often GPUs) than traditional machine learning methods, but it has driven major advances in areas like image recognition, natural language processing, and speech recognition, where the underlying patterns are highly complex.",
+    "mediocre": "Deep learning is basically a type of machine learning that uses neural networks with a lot of layers. Regular machine learning often needs you to manually pick out features from the data, while deep learning learns those features on its own, but it usually needs more data and computing power to work well."
+  },
+  {
+    "i": 7,
+    "strong": "```bash\nfind . -type f -exec du -h {} + | sort -rh | head -n 10\n```\n\nThis command works in three stages. `find . -type f -exec du -h {} +` recursively finds all regular files starting from the current directory and runs `du -h` on them (batched via `+` for efficiency) to print each file's human-readable size. That output is piped to `sort -rh`, which sorts numerically in reverse order while understanding human-readable suffixes like K, M, and G. Finally, `head -n 10` keeps only the top ten lines, giving you the ten largest files under the directory, largest first. If you want file sizes in plain bytes instead for exact comparisons, swap `du -h` for `du -b` and drop the `h` flag from `sort`.",
+    "mediocre": "find . -type f -exec du -h {} + | sort -rh | head -n 10\n\nThis finds all files, gets their sizes, sorts them biggest first, and shows the top 10."
+  },
+  {
+    "i": 8,
+    "strong": "The Monty Hall problem is a probability puzzle based on a game show scenario. There are three doors: behind one is a car, behind the other two are goats. You pick a door, say door 1. The host, who knows what's behind each door, opens one of the remaining doors that has a goat behind it, say door 3. You're then given the choice to stick with door 1 or switch to door 2. The correct answer is that you should always switch, because switching doubles your odds of winning from 1/3 to 2/3. This is counterintuitive, but it holds because your initial pick had only a 1/3 chance of being correct, and that probability doesn't change when the host reveals a goat -- the host's action concentrates the remaining 2/3 probability onto the single unopened door you didn't pick, rather than splitting it evenly.",
+    "mediocre": "It's the game show puzzle with three doors, one car, two goats. You pick a door, the host opens another door showing a goat, and you can switch or stay. The correct answer is you should switch, since that gives you a 2/3 chance of winning instead of 1/3."
+  },
+  {
+    "i": 9,
+    "strong": "Thank you for your message. I am out of the office with no email access from [start date] through [end date] and will respond to your message upon my return; for urgent matters, please contact [name] at [email/phone].",
+    "mediocre": "I'm out of office for two weeks and won't be checking email. I'll get back to you when I'm back."
+  }
+]

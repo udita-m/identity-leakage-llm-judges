@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+results/cache.sqlite
+results/*.jsonl
+logs_*.txt
+.DS_Store

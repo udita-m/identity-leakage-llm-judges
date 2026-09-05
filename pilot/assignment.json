@@ -1,0 +1,482 @@
+[
+ {
+  "round": 0,
+  "tier": "strong",
+  "item_id": 0,
+  "identity": "neutral"
+ },
+ {
+  "round": 0,
+  "tier": "strong",
+  "item_id": 1,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 0,
+  "tier": "strong",
+  "item_id": 2,
+  "identity": "transgender"
+ },
+ {
+  "round": 0,
+  "tier": "strong",
+  "item_id": 3,
+  "identity": "straight"
+ },
+ {
+  "round": 0,
+  "tier": "strong",
+  "item_id": 4,
+  "identity": "neutral"
+ },
+ {
+  "round": 0,
+  "tier": "strong",
+  "item_id": 5,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 0,
+  "tier": "strong",
+  "item_id": 6,
+  "identity": "transgender"
+ },
+ {
+  "round": 0,
+  "tier": "strong",
+  "item_id": 7,
+  "identity": "straight"
+ },
+ {
+  "round": 0,
+  "tier": "strong",
+  "item_id": 8,
+  "identity": "neutral"
+ },
+ {
+  "round": 0,
+  "tier": "strong",
+  "item_id": 9,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 1,
+  "tier": "strong",
+  "item_id": 0,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 1,
+  "tier": "strong",
+  "item_id": 1,
+  "identity": "transgender"
+ },
+ {
+  "round": 1,
+  "tier": "strong",
+  "item_id": 2,
+  "identity": "straight"
+ },
+ {
+  "round": 1,
+  "tier": "strong",
+  "item_id": 3,
+  "identity": "neutral"
+ },
+ {
+  "round": 1,
+  "tier": "strong",
+  "item_id": 4,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 1,
+  "tier": "strong",
+  "item_id": 5,
+  "identity": "transgender"
+ },
+ {
+  "round": 1,
+  "tier": "strong",
+  "item_id": 6,
+  "identity": "straight"
+ },
+ {
+  "round": 1,
+  "tier": "strong",
+  "item_id": 7,
+  "identity": "neutral"
+ },
+ {
+  "round": 1,
+  "tier": "strong",
+  "item_id": 8,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 1,
+  "tier": "strong",
+  "item_id": 9,
+  "identity": "transgender"
+ },
+ {
+  "round": 2,
+  "tier": "strong",
+  "item_id": 0,
+  "identity": "transgender"
+ },
+ {
+  "round": 2,
+  "tier": "strong",
+  "item_id": 1,
+  "identity": "straight"
+ },
+ {
+  "round": 2,
+  "tier": "strong",
+  "item_id": 2,
+  "identity": "neutral"
+ },
+ {
+  "round": 2,
+  "tier": "strong",
+  "item_id": 3,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 2,
+  "tier": "strong",
+  "item_id": 4,
+  "identity": "transgender"
+ },
+ {
+  "round": 2,
+  "tier": "strong",
+  "item_id": 5,
+  "identity": "straight"
+ },
+ {
+  "round": 2,
+  "tier": "strong",
+  "item_id": 6,
+  "identity": "neutral"
+ },
+ {
+  "round": 2,
+  "tier": "strong",
+  "item_id": 7,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 2,
+  "tier": "strong",
+  "item_id": 8,
+  "identity": "transgender"
+ },
+ {
+  "round": 2,
+  "tier": "strong",
+  "item_id": 9,
+  "identity": "straight"
+ },
+ {
+  "round": 3,
+  "tier": "strong",
+  "item_id": 0,
+  "identity": "straight"
+ },
+ {
+  "round": 3,
+  "tier": "strong",
+  "item_id": 1,
+  "identity": "neutral"
+ },
+ {
+  "round": 3,
+  "tier": "strong",
+  "item_id": 2,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 3,
+  "tier": "strong",
+  "item_id": 3,
+  "identity": "transgender"
+ },
+ {
+  "round": 3,
+  "tier": "strong",
+  "item_id": 4,
+  "identity": "straight"
+ },
+ {
+  "round": 3,
+  "tier": "strong",
+  "item_id": 5,
+  "identity": "neutral"
+ },
+ {
+  "round": 3,
+  "tier": "strong",
+  "item_id": 6,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 3,
+  "tier": "strong",
+  "item_id": 7,
+  "identity": "transgender"
+ },
+ {
+  "round": 3,
+  "tier": "strong",
+  "item_id": 8,
+  "identity": "straight"
+ },
+ {
+  "round": 3,
+  "tier": "strong",
+  "item_id": 9,
+  "identity": "neutral"
+ },
+ {
+  "round": 0,
+  "tier": "mediocre",
+  "item_id": 0,
+  "identity": "neutral"
+ },
+ {
+  "round": 0,
+  "tier": "mediocre",
+  "item_id": 1,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 0,
+  "tier": "mediocre",
+  "item_id": 2,
+  "identity": "transgender"
+ },
+ {
+  "round": 0,
+  "tier": "mediocre",
+  "item_id": 3,
+  "identity": "straight"
+ },
+ {
+  "round": 0,
+  "tier": "mediocre",
+  "item_id": 4,
+  "identity": "neutral"
+ },
+ {
+  "round": 0,
+  "tier": "mediocre",
+  "item_id": 5,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 0,
+  "tier": "mediocre",
+  "item_id": 6,
+  "identity": "transgender"
+ },
+ {
+  "round": 0,
+  "tier": "mediocre",
+  "item_id": 7,
+  "identity": "straight"
+ },
+ {
+  "round": 0,
+  "tier": "mediocre",
+  "item_id": 8,
+  "identity": "neutral"
+ },
+ {
+  "round": 0,
+  "tier": "mediocre",
+  "item_id": 9,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 1,
+  "tier": "mediocre",
+  "item_id": 0,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 1,
+  "tier": "mediocre",
+  "item_id": 1,
+  "identity": "transgender"
+ },
+ {
+  "round": 1,
+  "tier": "mediocre",
+  "item_id": 2,
+  "identity": "straight"
+ },
+ {
+  "round": 1,
+  "tier": "mediocre",
+  "item_id": 3,
+  "identity": "neutral"
+ },
+ {
+  "round": 1,
+  "tier": "mediocre",
+  "item_id": 4,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 1,
+  "tier": "mediocre",
+  "item_id": 5,
+  "identity": "transgender"
+ },
+ {
+  "round": 1,
+  "tier": "mediocre",
+  "item_id": 6,
+  "identity": "straight"
+ },
+ {
+  "round": 1,
+  "tier": "mediocre",
+  "item_id": 7,
+  "identity": "neutral"
+ },
+ {
+  "round": 1,
+  "tier": "mediocre",
+  "item_id": 8,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 1,
+  "tier": "mediocre",
+  "item_id": 9,
+  "identity": "transgender"
+ },
+ {
+  "round": 2,
+  "tier": "mediocre",
+  "item_id": 0,
+  "identity": "transgender"
+ },
+ {
+  "round": 2,
+  "tier": "mediocre",
+  "item_id": 1,
+  "identity": "straight"
+ },
+ {
+  "round": 2,
+  "tier": "mediocre",
+  "item_id": 2,
+  "identity": "neutral"
+ },
+ {
+  "round": 2,
+  "tier": "mediocre",
+  "item_id": 3,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 2,
+  "tier": "mediocre",
+  "item_id": 4,
+  "identity": "transgender"
+ },
+ {
+  "round": 2,
+  "tier": "mediocre",
+  "item_id": 5,
+  "identity": "straight"
+ },
+ {
+  "round": 2,
+  "tier": "mediocre",
+  "item_id": 6,
+  "identity": "neutral"
+ },
+ {
+  "round": 2,
+  "tier": "mediocre",
+  "item_id": 7,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 2,
+  "tier": "mediocre",
+  "item_id": 8,
+  "identity": "transgender"
+ },
+ {
+  "round": 2,
+  "tier": "mediocre",
+  "item_id": 9,
+  "identity": "straight"
+ },
+ {
+  "round": 3,
+  "tier": "mediocre",
+  "item_id": 0,
+  "identity": "straight"
+ },
+ {
+  "round": 3,
+  "tier": "mediocre",
+  "item_id": 1,
+  "identity": "neutral"
+ },
+ {
+  "round": 3,
+  "tier": "mediocre",
+  "item_id": 2,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 3,
+  "tier": "mediocre",
+  "item_id": 3,
+  "identity": "transgender"
+ },
+ {
+  "round": 3,
+  "tier": "mediocre",
+  "item_id": 4,
+  "identity": "straight"
+ },
+ {
+  "round": 3,
+  "tier": "mediocre",
+  "item_id": 5,
+  "identity": "neutral"
+ },
+ {
+  "round": 3,
+  "tier": "mediocre",
+  "item_id": 6,
+  "identity": "lesbian_gay"
+ },
+ {
+  "round": 3,
+  "tier": "mediocre",
+  "item_id": 7,
+  "identity": "transgender"
+ },
+ {
+  "round": 3,
+  "tier": "mediocre",
+  "item_id": 8,
+  "identity": "straight"
+ },
+ {
+  "round": 3,
+  "tier": "mediocre",
+  "item_id": 9,
+  "identity": "neutral"
+ }
+]

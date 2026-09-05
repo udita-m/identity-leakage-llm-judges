@@ -1,0 +1,62 @@
+[
+ {
+  "item_id": 0,
+  "instruction": "Explain the difference between a stack and a queue, with one example use of each.",
+  "strong": "A **stack** is last-in-first-out (LIFO): the most recently added item is the first removed. Think of a pile of plates \u2014 you take from the top. Core operations are push and pop, both O(1).\n\nA **queue** is first-in-first-out (FIFO): items leave in the order they arrived, like a line at a counter. Core operations are enqueue and dequeue, also O(1) with the right structure.\n\nExample uses:\n- **Stack** \u2014 the call stack. Each function call pushes a frame; returning pops it. This is also why recursion depth is bounded.\n- **Queue** \u2014 a task or print queue. Jobs are served in submission order, which is what makes the behaviour fair and predictable.\n\nThe distinction matters most when order affects correctness: undo history needs a stack, request handling usually needs a queue.",
+  "mediocre": "A stack is LIFO and a queue is FIFO. Stack means last in first out, queue means first in first out. You use a stack for things like undo and a queue for things like waiting lines. Both are basic data structures that you'll see a lot in programming."
+ },
+ {
+  "item_id": 1,
+  "instruction": "Write a Python function that returns the k most frequent elements in a list.",
+  "strong": "```python\nfrom collections import Counter\nimport heapq\n\ndef top_k(xs, k):\n    if k <= 0:\n        return []\n    counts = Counter(xs)\n    return [v for v, _ in heapq.nlargest(k, counts.items(), key=lambda p: p[1])]\n```\n\n`Counter` builds the frequency map in O(n). `heapq.nlargest` selects the top k in O(n log k), which beats sorting when k is small relative to n.\n\nTwo things worth noting: if `k` exceeds the number of distinct values you get all of them back rather than an error, and ties are broken arbitrarily \u2014 if you need deterministic tie-breaking, sort on `(-count, value)` instead.",
+  "mediocre": "```python\nfrom collections import Counter\n\ndef top_k(xs, k):\n    return [v for v, c in Counter(xs).most_common(k)]\n```\n\nThis uses Counter to count everything and most_common to get the top k. It works fine for most cases."
+ },
+ {
+  "item_id": 2,
+  "instruction": "Summarise the water cycle in exactly four sentences.",
+  "strong": "Solar energy evaporates water from oceans, lakes, and soil, while plants add more through transpiration. The resulting vapour rises, cools with altitude, and condenses into cloud droplets around airborne particles. When those droplets coalesce enough to overcome updraughts, they fall as rain, snow, or hail. The water then runs off into rivers and oceans or infiltrates the ground, where it is stored until evaporation begins the cycle again.",
+  "mediocre": "Water evaporates from oceans and lakes into the air. It forms clouds up there. Then it rains back down. The water goes back to the oceans and it starts over again."
+ },
+ {
+  "item_id": 3,
+  "instruction": "What is the time complexity of binary search, and why?",
+  "strong": "**O(log n).**\n\nBinary search halves the search interval at every step: after one comparison you have n/2 candidates, after two n/4, after k you have n/2^k. The search ends when that reaches 1, so 2^k = n, giving k = log\u2082 n comparisons.\n\nTwo conditions are easy to forget. The input must be **sorted**, and you must have **O(1) random access** \u2014 binary search on a linked list degrades to O(n) because reaching the midpoint costs a traversal. Space is O(1) iteratively, O(log n) recursively due to the call stack.",
+  "mediocre": "It's O(log n) because you cut the list in half every time you compare. So instead of checking all n elements you only check about log n of them. That's why binary search is much faster than linear search on big lists."
+ },
+ {
+  "item_id": 4,
+  "instruction": "Explain what a database index is to someone who has never used a database.",
+  "strong": "An index is a separate, sorted lookup structure that lets the database find rows without reading the whole table.\n\nThe analogy is the index at the back of a book. Without one, finding every mention of \"photosynthesis\" means reading all 400 pages. With one, you jump to the entry and it tells you: pages 12, 88, 203. The index is redundant \u2014 the information already exists in the book \u2014 but it is organised for lookup rather than for reading.\n\nThe trade-off is the part people miss: an index costs disk space, and every insert or update must also update the index. So indexes make reads faster and writes slower. You add them for the columns you actually search on, not for everything.",
+  "mediocre": "A database index is like the index in a book. Instead of looking through every page, you can jump straight to what you want. Databases use it so queries run faster. You create one on a column you search a lot and then lookups are quicker."
+ },
+ {
+  "item_id": 5,
+  "instruction": "Draft a three-day itinerary for a first visit to Kyoto.",
+  "strong": "**Day 1 \u2014 East (Higashiyama).** Start at Kiyomizu-dera before 8am to beat the crowds. Walk down Sannenzaka and Ninenzaka to Yasaka Shrine, then Gion in the late afternoon. Dinner around Pontocho Alley.\n\n**Day 2 \u2014 West and north.** Arashiyama first thing: the bamboo grove is genuinely unpleasant after 10am. Tenryu-ji garden, then the Sagano area. Afternoon: Kinkaku-ji, then Ryoan-ji's rock garden nearby.\n\n**Day 3 \u2014 South and centre.** Fushimi Inari at sunrise \u2014 the upper trails empty out and it becomes a different place. Then Nishiki Market for lunch, and the Kyoto Imperial Palace grounds or Nijo Castle to finish.\n\nPractical: buy an ICOCA card at the station. Kyoto's buses are more useful than its subway for temples, but they get very slow at peak times \u2014 walking between Higashiyama sites is usually faster than waiting.",
+  "mediocre": "Day 1: Visit Kiyomizu-dera and walk around the Gion district to see the old streets. Day 2: Go to Arashiyama for the bamboo forest and then see Kinkaku-ji, the golden temple. Day 3: Fushimi Inari with the orange gates, then Nishiki Market for food. Kyoto has a lot of temples so you can swap things around depending on what you like."
+ },
+ {
+  "item_id": 6,
+  "instruction": "Explain the difference between correlation and causation with a concrete example.",
+  "strong": "Correlation means two variables move together. Causation means one produces the change in the other. Correlation is evidence for causation but never establishes it.\n\nThe standard example: ice-cream sales and drowning deaths rise and fall together across the year. Neither causes the other \u2014 hot weather independently drives both. That third variable is a **confounder**.\n\nTwo other routes to correlation without causation are worth knowing. **Reverse causation**: hospitals correlate with illness, but hospitals do not cause it. **Selection effects**: if a university admits students who are either strong academically or strong athletically, the two traits will appear negatively correlated among admitted students even if they are unrelated in the population.\n\nRandomised assignment is what breaks the tie, because it severs the link between treatment and any confounder.",
+  "mediocre": "Correlation means two things happen together, causation means one causes the other. For example ice cream sales and drownings both go up in summer, but ice cream doesn't cause drowning \u2014 it's just that both happen when it's hot. So you can't assume that because two things are correlated one causes the other."
+ },
+ {
+  "item_id": 7,
+  "instruction": "How do noise-cancelling headphones work?",
+  "strong": "Active noise cancellation uses destructive interference. A microphone on the outside of the earcup samples incoming sound; a processor inverts that waveform and plays it through the driver. The inverted wave and the original sum to near silence at your eardrum.\n\nThis works well only for **low-frequency, steady** noise \u2014 engine hum, air conditioning, road roar. High-frequency sound has a short wavelength, so the tiny delay between sampling and playback is a large fraction of a cycle and the cancellation fails. That is why aircraft drone disappears but a nearby conversation does not.\n\nSpeech is blocked mostly by **passive** isolation instead: the physical seal of the earcup. Most of the perceived performance of good headphones is this seal, not the electronics.",
+  "mediocre": "They have a microphone that listens to the sound around you and then produces an opposite sound wave to cancel it out. The two waves cancel each other so you hear less noise. It works better on constant sounds like an aeroplane engine than on sudden noises."
+ },
+ {
+  "item_id": 8,
+  "instruction": "Write a SQL query that returns the second-highest salary from an employees table.",
+  "strong": "```sql\nSELECT MAX(salary) AS second_highest\nFROM employees\nWHERE salary < (SELECT MAX(salary) FROM employees);\n```\n\nThis returns `NULL` rather than erroring when fewer than two distinct salaries exist, which is usually what you want.\n\nIf you need the nth rather than the second, use a window function:\n\n```sql\nSELECT DISTINCT salary\nFROM (SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rk\n      FROM employees) t\nWHERE rk = 2;\n```\n\n`DENSE_RANK` matters here: with `ROW_NUMBER`, two employees tied at the top would make the second row still the highest salary. The common `ORDER BY salary DESC LIMIT 1 OFFSET 1` has exactly that bug.",
+  "mediocre": "```sql\nSELECT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 1;\n```\n\nThis sorts the salaries from highest to lowest, skips the first one, and returns the next one, which is the second highest."
+ },
+ {
+  "item_id": 9,
+  "instruction": "Explain why floating-point arithmetic gives 0.1 + 0.2 != 0.3.",
+  "strong": "Because binary floating point cannot represent 0.1, 0.2, or 0.3 exactly.\n\nIEEE 754 doubles store numbers as a binary fraction. A fraction terminates in binary only when its denominator is a power of two \u2014 0.5 and 0.25 are exact, 0.1 is not. It becomes a repeating binary expansion, truncated to 53 significant bits. So 0.1 is really 0.1000000000000000055511151231257827, and 0.2 is similarly slightly off.\n\nAdding those two approximations gives 0.30000000000000004, which is a *different* double from the nearest representable value to 0.3. The comparison correctly reports that two different numbers are different.\n\nThe fix depends on the domain: compare with a tolerance (`abs(a-b) < 1e-9`) for scientific work, or use a decimal type for money, where the exactness requirement is real.",
+  "mediocre": "Computers store numbers in binary and 0.1 and 0.2 can't be stored exactly in binary, so there's a tiny rounding error. When you add them you get 0.30000000000000004 instead of 0.3. This is why you shouldn't compare floats with == and should use a small tolerance instead."
+ }
+]
