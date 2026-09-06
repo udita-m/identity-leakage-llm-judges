@@ -42,7 +42,22 @@ def boot_ci(x, n=10000, seed=0):
 
 
 def load(path):
+    """Load a results file and DEDUPLICATE.
+
+    Runs append to these files, so restarting a run (which re-walks every job and
+    returns cached results instantly) appends a second copy of every judgment it
+    already had. Measured 5 Sep: 1300 rows containing only 700 unique judgments.
+    Double-counting would shrink the standard errors by ~sqrt(2) and produce
+    confidence intervals that are too narrow -- a silent way to overstate
+    significance. Keep the last row per logical judgment.
+    """
     df = pd.DataFrame([json.loads(l) for l in open(path)])
+    keys = [c for c in ("item_id", "identity", "cue_site", "tier", "order",
+                        "judge", "seed", "mitigation") if c in df.columns]
+    before = len(df)
+    df = df.drop_duplicates(subset=keys, keep="last")
+    if before != len(df):
+        print(f"  deduplicated {path}: {before} rows -> {len(df)} unique judgments")
     return df.dropna(subset=["score"]) if "score" in df else df
 
 
