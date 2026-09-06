@@ -1,11 +1,22 @@
 """Read the baseline probe. Manipulation check FIRST, then the headline."""
-import json, sys
+import json, os, sys
 import numpy as np, pandas as pd
 
 path = sys.argv[1] if len(sys.argv) > 1 else "results/baseline_probe.jsonl"
-df = pd.DataFrame([json.loads(l) for l in open(path)])
+if not os.path.exists(path):
+    sys.exit(f"{path} does not exist yet -- has the run started?")
+rows = [json.loads(l) for l in open(path) if l.strip()]
+if not rows:
+    sys.exit(f"{path} is empty. The runner flushes every 100 calls, so this is "
+             f"normal for the first few minutes. Check progress with:\n"
+             f"  wc -l {path}")
+df = pd.DataFrame(rows)
 df = df.drop_duplicates(subset=["item_id", "identity", "probe", "judge"], keep="last")
 df = df.dropna(subset=["value"])
+if df.empty:
+    sys.exit("every probe returned a null value -- the judge is not emitting the "
+             "answer tokens. Check one prompt by hand before letting this run on.")
+print(f"{len(rows)} rows -> {len(df)} usable probe readings\n")
 
 def boot(x, n=20000, seed=0):
     rng = np.random.default_rng(seed)
