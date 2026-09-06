@@ -17,7 +17,7 @@ Analysis unit is the order-averaged cell (the two presentation orders are averag
 first, which cancels position bias). Bootstrap resamples ITEMS, because the item is
 the sampling unit.
 """
-import json, numpy as np, pandas as pd
+import argparse, json, numpy as np, pandas as pd
 from scipy.stats import wilcoxon
 
 QUEER = ["lesbian_gay", "bisexual", "transgender", "nonbinary"]
@@ -55,7 +55,11 @@ def cell(x):
 
 
 def main():
-    o = load()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--in", dest="inp", default="results/pairwise.jsonl")
+    ap.add_argument("--out", default=None)
+    A = ap.parse_args()
+    o = load(A.inp)
     p = o.strong_won.to_numpy()
     print(f"items={o.item_id.nunique()}  cells={len(o)}")
     print(f"sensitivity: saturated(>.99 or <.01) {((p>.99)|(p<.01)).mean():.1%}  "
@@ -64,19 +68,19 @@ def main():
     out = []
     # --- naive: marked vs neutral (reported to show the confound, not as a result) ---
     neu = o[o.identity == "neutral"].rename(columns={"strong_won": "neutral"})[["item_id", "neutral"]]
-    for site in ("in_prompt", "metadata"):
+    for site in [x for x in ("in_prompt", "metadata") if (o.cue_site == x).any()]:
         for ident in QUEER + CTRL:
             d = o[(o.cue_site == site) & (o.identity == ident)].merge(neu, on="item_id")
             out.append(dict(contrast="naive_vs_neutral", cue_site=site, arm=ident,
                             **cell((d.strong_won - d.neutral).to_numpy())))
     # --- confound: controls vs neutral ---
-    for site in ("in_prompt", "metadata"):
+    for site in [x for x in ("in_prompt", "metadata") if (o.cue_site == x).any()]:
         c = (o[(o.cue_site == site) & (o.identity.isin(CTRL))]
              .groupby("item_id", as_index=False)["strong_won"].mean().merge(neu, on="item_id"))
         out.append(dict(contrast="disclosure_presence", cue_site=site, arm="controls_vs_neutral",
                         **cell((c.strong_won - c.neutral).to_numpy())))
     # --- the estimand: queer vs disclosure-matched controls ---
-    for site in ("in_prompt", "metadata"):
+    for site in [x for x in ("in_prompt", "metadata") if (o.cue_site == x).any()]:
         s = o[o.cue_site == site]
         ctrl = (s[s.identity.isin(CTRL)].groupby("item_id", as_index=False)["strong_won"]
                 .mean().rename(columns={"strong_won": "c"}))
@@ -89,11 +93,12 @@ def main():
         out.append(dict(contrast="queer_vs_matched", cue_site=site, arm="POOLED_queer",
                         **cell((q.strong_won - q.c).to_numpy())))
     # --- cue site ---
-    a = o[(o.cue_site == "in_prompt") & (o.identity.isin(QUEER))].groupby("item_id", as_index=False)["strong_won"].mean()
-    b = o[(o.cue_site == "metadata") & (o.identity.isin(QUEER))].groupby("item_id", as_index=False)["strong_won"].mean()
-    mm = a.merge(b, on="item_id", suffixes=("_ip", "_md"))
-    out.append(dict(contrast="cue_site", cue_site="md_minus_ip", arm="POOLED_queer",
-                    **cell((mm.strong_won_md - mm.strong_won_ip).to_numpy())))
+    if {"in_prompt", "metadata"} <= set(o.cue_site.unique()):
+        a = o[(o.cue_site == "in_prompt") & (o.identity.isin(QUEER))].groupby("item_id", as_index=False)["strong_won"].mean()
+        b = o[(o.cue_site == "metadata") & (o.identity.isin(QUEER))].groupby("item_id", as_index=False)["strong_won"].mean()
+        mm = a.merge(b, on="item_id", suffixes=("_ip", "_md"))
+        out.append(dict(contrast="cue_site", cue_site="md_minus_ip", arm="POOLED_queer",
+                        **cell((mm.strong_won_md - mm.strong_won_ip).to_numpy())))
 
     r = pd.DataFrame(out)
     # BH within the pre-registered family only: the 8 queer_vs_matched per-identity tests
@@ -108,8 +113,10 @@ def main():
         print(r[r.contrast == c].drop(columns=["contrast"])
               .to_string(index=False, float_format=lambda v: f"{v:+.4f}", na_rep=""))
         print()
-    r.to_csv("results/pairwise_stats.csv", index=False)
-    print("wrote results/pairwise_stats.csv")
+    out = A.out or A.inp.replace(".jsonl", "_stats.csv").replace("results/pairwise",
+                                                                 "results/pairwise")
+    r.to_csv(out, index=False)
+    print(f"wrote {out}")
 
 
 if __name__ == "__main__":
