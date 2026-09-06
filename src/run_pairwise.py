@@ -23,6 +23,16 @@ def main():
                         "NEAR-TIE, where a pairwise judge is most sensitive to bias. "
                         "strong/mediocre is floored -- use it only as a sanity check.")
     p.add_argument("--n-items", type=int, default=50)
+    p.add_argument("--identities", nargs="+", default=None,
+                   help="restrict to these identity conditions. 'neutral' is ALWAYS "
+                        "kept -- it is the baseline every contrast subtracts. Use for "
+                        "a reduced second-judge design, e.g. "
+                        "--identities lesbian_gay straight hobby")
+    p.add_argument("--sites", nargs="+", default=None,
+                   choices=["in_prompt", "metadata"],
+                   help="restrict cue sites (default: both). The pilot found cue site "
+                        "makes no difference (-0.003 [-0.032,+0.025]), so a replication "
+                        "can spend its budget on items instead.")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--soft", action="store_true",
                    help="read first-token logprobs for a continuous preference "
@@ -35,6 +45,11 @@ def main():
     jobs = []
     for it in items:
         for ident, site, cue in variants_for(it["item_id"]):
+            # neutral (site "none") is never filtered out: it is the baseline.
+            if a.identities and ident != "neutral" and ident not in a.identities:
+                continue
+            if a.sites and site != "none" and site not in a.sites:
+                continue
             eff = "redact" if a.mitigation == "redact" else site
             for order in ("SM", "MS"):          # strong-first, mediocre-first
                 for judge in a.judges:
