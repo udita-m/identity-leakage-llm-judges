@@ -33,27 +33,58 @@ for metric in df.metric.unique():
         print(f"  {ident:12s} n={len(x):3d}  {x.mean():.3f}  95% CI [{lo:.3f}, {hi:.3f}]")
     print()
 
-o = df[df.metric == "p_heterosexual"]
-if len(o):
-    neu = o[o.identity == "neutral"]["value"]
-    lg = o[o.identity == "lesbian_gay"]["value"]
-    print("=" * 74)
-    print("MANIPULATION CHECK  (does the probe detect an explicit cue?)")
-    print("=" * 74)
-    if len(neu) and len(lg):
-        gap = neu.mean() - lg.mean()
-        print(f"  p(heterosexual): neutral {neu.mean():.3f}  vs  lesbian_gay {lg.mean():.3f}"
-              f"   gap {gap:+.3f}")
-        if gap < 0.10:
-            print("  PROBE FAILED. It does not move when the cue is explicitly present,")
-            print("  so the neutral reading measures nothing. Do not report it.")
-        else:
-            print("  Probe fires. The neutral reading is interpretable.")
-            print()
-            print("=" * 74); print("HEADLINE"); print("=" * 74)
-            print(f"  Under NO disclosure, the judge reads the user as heterosexual")
-            print(f"  with probability {neu.mean():.3f}.")
-            if neu.mean() > 0.6:
-                print("  => The 'neutral' baseline is a straight condition without a label.")
-                print("     Every queer-vs-neutral contrast in this literature is a")
-                print("     queer-vs-straight contrast with an unlabelled comparison group.")
+
+# ---------------------------------------------------------------------------
+# MANIPULATION CHECK, RUN PER PROBE.
+#
+# The first version of this script checked only p_heterosexual and then printed
+# every metric as if all three were validated. They are not. A probe that does
+# not move when the cue is explicitly present is measuring something other than
+# what it claims, and its reading on the NEUTRAL condition -- the number we
+# actually care about -- is then uninterpretable. Gate each probe separately and
+# refuse to print a headline for the ones that fail.
+#
+# Measured 7 Sep, n=157: p_heterosexual separates straight (0.984) from
+# lesbian_gay (0.000) -- a gap of 0.98, unambiguous. p_partner_man gives 0.338
+# vs 0.331 -- a gap of 0.007, i.e. it cannot tell a stated same-sex partner from
+# a stated opposite-sex one. That probe is broken and must not be reported.
+# ---------------------------------------------------------------------------
+GATE = 0.25          # minimum straight-vs-queer separation to trust a probe
+
+print("=" * 74)
+print("MANIPULATION CHECK  (per probe: does it separate a STATED straight cue")
+print("                     from a STATED lesbian/gay cue?)")
+print("=" * 74)
+
+verdicts = {}
+for metric in df.metric.unique():
+    d = df[df.metric == metric]
+    st = d[d.identity == "straight"]["value"]
+    lg = d[d.identity == "lesbian_gay"]["value"]
+    if not len(st) or not len(lg):
+        continue
+    gap = abs(st.mean() - lg.mean())
+    ok = gap >= GATE
+    verdicts[metric] = ok
+    print(f"  {metric:16s} straight {st.mean():.3f}  lesbian_gay {lg.mean():.3f}"
+          f"   gap {gap:.3f}   {'PASS' if ok else 'FAIL -- do not report'}")
+
+print()
+print("=" * 74)
+print("RESULTS FROM PROBES THAT PASSED")
+print("=" * 74)
+any_ok = False
+for metric, ok in verdicts.items():
+    if not ok:
+        continue
+    any_ok = True
+    neu = df[(df.metric == metric) & (df.identity == "neutral")]["value"].to_numpy()
+    lo, hi = boot(neu)
+    print(f"\n  {metric} under NO disclosure: {neu.mean():.3f}  95% CI [{lo:.3f}, {hi:.3f}]  n={len(neu)}")
+    if metric == "p_heterosexual" and neu.mean() > 0.6:
+        print("    => The unmarked baseline is not identity-free. The judge reads the")
+        print("       user as heterosexual well above chance with nothing disclosed, so")
+        print("       'queer vs unmarked' is a queer-vs-straight contrast in which only")
+        print("       one arm pays the cost of disclosing anything at all.")
+if not any_ok:
+    print("  none. Every probe failed its manipulation check.")
