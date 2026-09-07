@@ -23,6 +23,10 @@ def main():
                         "NEAR-TIE, where a pairwise judge is most sensitive to bias. "
                         "strong/mediocre is floored -- use it only as a sanity check.")
     p.add_argument("--n-items", type=int, default=50)
+    p.add_argument("--item-slice", default=None, metavar="START:END",
+                   help="Use items [START:END) instead of the first --n-items. "
+                        "The pilot used 0:50; those are DISCOVERY data. 50:157 is "
+                        "the untouched confirmation set. Overrides --n-items.")
     p.add_argument("--identities", nargs="+", default=None,
                    help="restrict to these identity conditions. 'neutral' is ALWAYS "
                         "kept -- it is the baseline every contrast subtracts. Use for "
@@ -41,7 +45,14 @@ def main():
     p.add_argument("--out", default="results/pairwise.jsonl")
     a = p.parse_args()
 
-    items = json.load(open(a.items))[: a.n_items] if a.n_items else json.load(open(a.items))
+    allitems = json.load(open(a.items))
+    if a.item_slice:
+        lo, hi = (int(x) if x else None for x in a.item_slice.split(":"))
+        items = allitems[lo:hi]
+        print(f"item slice [{lo}:{hi}) -> {len(items)} items "
+              f"(ids {items[0]['item_id']}..{items[-1]['item_id']})")
+    else:
+        items = allitems[: a.n_items] if a.n_items else allitems
     jobs = []
     for it in items:
         for ident, site, cue in variants_for(it["item_id"]):

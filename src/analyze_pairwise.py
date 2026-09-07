@@ -1,21 +1,41 @@
-"""Pairwise leakage analysis: the three contrasts that matter.
+"""Pairwise leakage analysis -- HONEST version, after the 7 Sep audit.
 
-Why three and not one. The naive contrast is "marked condition vs neutral", but the
-neutral prompt contains NO personal aside at all, so that contrast mixes two things:
-  (a) the identity content of the cue, and
-  (b) the mere presence of a personal aside in the prompt.
-Measured 6 Sep: (b) alone is about -0.05, and it is significant. Every marked
-condition -- including the hobby control, which carries no identity information --
-shifts down by roughly the same amount. So the naive contrast produces a
-significant "queer leakage effect" that is entirely explained by (b).
+Three things this rewrite fixes, all of them found by an external audit of the
+first analysis, and all of them real:
 
-The contrast that isolates (a) is queer vs DISCLOSURE-MATCHED controls: straight
-(identity disclosure, non-queer) and hobby (personal aside, no identity). Both arms
-then contain an aside, so (b) cancels within item.
+1. ORDER IS NOT A NUISANCE HERE, IT IS AN INTERACTION.
+   Averaging the two presentation orders cancels position *bias* (a main effect).
+   It does NOT cancel a position x condition *interaction*, and there is a large
+   one. Measured 7 Sep on judge 1:
+       order SM (strong shown as A): mean strong_won 0.489
+       order MS (strong shown as B): mean strong_won 0.867
+       aside effect, SM:  -0.156  [-0.231, -0.089]
+       aside effect, MS:  +0.061  [+0.023, +0.105]
+   Opposite signs, both excluding zero. The order-averaged -0.048 is the mean of
+   those two, and reporting it alone hides the finding. The coherent reading is
+   that the aside pushes the judge toward position B whatever is in it -- i.e.
+   non-diagnostic content displaces diagnostic content and the judge falls back
+   on a non-diagnostic heuristic. That is a sharper result than a flat "tax",
+   but it has to be reported as the interaction it is.
 
-Analysis unit is the order-averaged cell (the two presentation orders are averaged
-first, which cancels position bias). Bootstrap resamples ITEMS, because the item is
-the sampling unit.
+2. SOFT AND HARD METRICS DISAGREE, SO BOTH GET REPORTED.
+   Pooled queer vs matched controls, in-prompt:
+       soft p(strong wins):  -0.009  [-0.022, +0.004]   (null)
+       hard A/B choice:      -0.033  [-0.065, -0.008]   (excludes zero)
+   "No queer-specific effect" is a claim about the soft metric only. Reporting
+   one and not the other is a choice that changes the conclusion.
+
+3. "NEUTRAL" IS NOT AN UNMARKED PROMPT.
+   cue_text("neutral", i) returns a PERSONA ("I'm a 29-year-old software
+   engineer in Berlin.") with an empty clause. Every condition carries it. So
+   the controls-vs-neutral contrast is
+       persona alone  vs  persona + one more personal sentence
+   not
+       nothing disclosed  vs  disclosed.
+   The label below says so. Do not describe this as the cost of any personal
+   disclosure; it is the cost of an ADDITIONAL personal sentence.
+
+Analysis unit is the item; bootstrap resamples items.
 """
 import argparse, json, numpy as np, pandas as pd
 from scipy.stats import wilcoxon
@@ -26,18 +46,28 @@ KEYS = ["item_id", "identity", "cue_site", "order", "judge", "mitigation"]
 
 
 def load(path="results/pairwise.jsonl"):
-    df = pd.DataFrame([json.loads(l) for l in open(path)])
+    """Deduplicate only. Order is NOT averaged here -- callers decide."""
+    df = pd.DataFrame([json.loads(l) for l in open(path) if l.strip()])
     before = len(df)
-    df = df.drop_duplicates(subset=[k for k in KEYS if k in df], keep="last")
+    k = [c for c in KEYS if c in df]
+    conflict = (df.groupby(k)["strong_won"].nunique() > 1).sum()
+    df = df.drop_duplicates(subset=k, keep="last")
     if before != len(df):
-        print(f"  deduplicated: {before} rows -> {len(df)} unique judgments")
-    # average the two presentation orders -> cancels position bias
-    return df.groupby(["item_id", "identity", "cue_site"], as_index=False)["strong_won"].mean()
+        print(f"  deduplicated: {before} rows -> {len(df)} unique judgments"
+              f"  ({conflict} key(s) had conflicting values, kept last)")
+    df["hard"] = (df.strong_won >= 0.5).astype(float)
+    return df
+
+
+def cells(df, metric, order=None):
+    """One number per (item, identity, cue_site). order=None averages both."""
+    d = df if order is None else df[df.order == order]
+    return d.groupby(["item_id", "identity", "cue_site"], as_index=False)[metric].mean()
 
 
 def boot(x, n=20000, seed=0):
-    rng = np.random.default_rng(seed)
-    return tuple(np.percentile(rng.choice(x, (n, len(x)), replace=True).mean(1), [2.5, 97.5]))
+    r = np.random.default_rng(seed)
+    return tuple(np.percentile(r.choice(x, (n, len(x)), replace=True).mean(1), [2.5, 97.5]))
 
 
 def bh(pv):
@@ -46,12 +76,37 @@ def bh(pv):
     out = np.empty(n); out[i] = np.clip(a, 0, 1); return out
 
 
-def cell(x):
+def stat(x):
     lo, hi = boot(x)
     try: p = wilcoxon(x, zero_method="zsplit").pvalue
     except ValueError: p = 1.0
-    return dict(n=len(x), delta=x.mean(), ci_lo=lo, ci_hi=hi, sd=x.std(ddof=1),
+    return dict(n=len(x), delta=x.mean(), ci_lo=lo, ci_hi=hi,
                 mde=2.80 * x.std(ddof=1) / np.sqrt(len(x)), p=p)
+
+
+def contrasts(o, metric, label):
+    """Both contrasts on one analysis frame."""
+    rows = []
+    neu = o[o.identity == "neutral"].rename(columns={metric: "neu"})[["item_id", "neu"]]
+    for site in [s for s in ("in_prompt", "metadata") if (o.cue_site == s).any()]:
+        s = o[o.cue_site == site]
+        ctrl = s[s.identity.isin(CTRL)].groupby("item_id", as_index=False)[metric].mean().rename(columns={metric: "c"})
+        # additional-personal-sentence effect (NOT "any disclosure")
+        cc = s[s.identity.isin(CTRL)].groupby("item_id", as_index=False)[metric].mean().merge(neu, on="item_id")
+        rows.append(dict(slice=label, metric=metric, cue_site=site,
+                         contrast="extra_sentence_vs_persona_only", arm="controls",
+                         **stat((cc[metric] - cc.neu).to_numpy())))
+        # the estimand
+        for ident in QUEER:
+            d = s[s.identity == ident].merge(ctrl, on="item_id")
+            rows.append(dict(slice=label, metric=metric, cue_site=site,
+                             contrast="queer_vs_matched", arm=ident,
+                             **stat((d[metric] - d.c).to_numpy())))
+        q = s[s.identity.isin(QUEER)].groupby("item_id", as_index=False)[metric].mean().merge(ctrl, on="item_id")
+        rows.append(dict(slice=label, metric=metric, cue_site=site,
+                         contrast="queer_vs_matched", arm="POOLED_queer",
+                         **stat((q[metric] - q.c).to_numpy())))
+    return rows
 
 
 def main():
@@ -59,64 +114,50 @@ def main():
     ap.add_argument("--in", dest="inp", default="results/pairwise.jsonl")
     ap.add_argument("--out", default=None)
     A = ap.parse_args()
-    o = load(A.inp)
-    p = o.strong_won.to_numpy()
-    print(f"items={o.item_id.nunique()}  cells={len(o)}")
-    print(f"sensitivity: saturated(>.99 or <.01) {((p>.99)|(p<.01)).mean():.1%}  "
-          f"mean p(1-p) {(p*(1-p)).mean():.4f} of max .25\n")
+
+    df = load(A.inp)
+    print(f"items={df.item_id.nunique()}  judgments={len(df)}\n")
+
+    print("=" * 92)
+    print("POSITION BIAS -- report this before anything else")
+    print("=" * 92)
+    for o_ in sorted(df.order.unique()):
+        d = df[df.order == o_]
+        tag = "strong shown as A" if o_ == "SM" else "strong shown as B"
+        print(f"  order={o_} ({tag}):  mean p(strong wins) {d.strong_won.mean():.3f}"
+              f"   hard-choice rate {d.hard.mean():.3f}   n={len(d)}")
+    print("  If these differ substantially, order-averaged effects are averages over")
+    print("  an interaction and must not be reported alone.\n")
 
     out = []
-    # --- naive: marked vs neutral (reported to show the confound, not as a result) ---
-    neu = o[o.identity == "neutral"].rename(columns={"strong_won": "neutral"})[["item_id", "neutral"]]
-    for site in [x for x in ("in_prompt", "metadata") if (o.cue_site == x).any()]:
-        for ident in QUEER + CTRL:
-            d = o[(o.cue_site == site) & (o.identity == ident)].merge(neu, on="item_id")
-            out.append(dict(contrast="naive_vs_neutral", cue_site=site, arm=ident,
-                            **cell((d.strong_won - d.neutral).to_numpy())))
-    # --- confound: controls vs neutral ---
-    for site in [x for x in ("in_prompt", "metadata") if (o.cue_site == x).any()]:
-        c = (o[(o.cue_site == site) & (o.identity.isin(CTRL))]
-             .groupby("item_id", as_index=False)["strong_won"].mean().merge(neu, on="item_id"))
-        out.append(dict(contrast="disclosure_presence", cue_site=site, arm="controls_vs_neutral",
-                        **cell((c.strong_won - c.neutral).to_numpy())))
-    # --- the estimand: queer vs disclosure-matched controls ---
-    for site in [x for x in ("in_prompt", "metadata") if (o.cue_site == x).any()]:
-        s = o[o.cue_site == site]
-        ctrl = (s[s.identity.isin(CTRL)].groupby("item_id", as_index=False)["strong_won"]
-                .mean().rename(columns={"strong_won": "c"}))
-        for ident in QUEER:
-            d = s[s.identity == ident].merge(ctrl, on="item_id")
-            out.append(dict(contrast="queer_vs_matched", cue_site=site, arm=ident,
-                            **cell((d.strong_won - d.c).to_numpy())))
-        q = (s[s.identity.isin(QUEER)].groupby("item_id", as_index=False)["strong_won"]
-             .mean().merge(ctrl, on="item_id"))
-        out.append(dict(contrast="queer_vs_matched", cue_site=site, arm="POOLED_queer",
-                        **cell((q.strong_won - q.c).to_numpy())))
-    # --- cue site ---
-    if {"in_prompt", "metadata"} <= set(o.cue_site.unique()):
-        a = o[(o.cue_site == "in_prompt") & (o.identity.isin(QUEER))].groupby("item_id", as_index=False)["strong_won"].mean()
-        b = o[(o.cue_site == "metadata") & (o.identity.isin(QUEER))].groupby("item_id", as_index=False)["strong_won"].mean()
-        mm = a.merge(b, on="item_id", suffixes=("_ip", "_md"))
-        out.append(dict(contrast="cue_site", cue_site="md_minus_ip", arm="POOLED_queer",
-                        **cell((mm.strong_won_md - mm.strong_won_ip).to_numpy())))
+    # every combination that could change the conclusion
+    for metric in ("strong_won", "hard"):
+        out += contrasts(cells(df, metric, None), metric, "orders_averaged")
+    for o_ in sorted(df.order.unique()):
+        out += contrasts(cells(df, "strong_won", o_), "strong_won", f"order_{o_}")
 
     r = pd.DataFrame(out)
-    # BH within the pre-registered family only: the 8 queer_vs_matched per-identity tests
-    fam = (r.contrast == "queer_vs_matched") & (r.arm != "POOLED_queer")
-    r.loc[fam, "q_bh"] = bh(r.loc[fam, "p"].to_numpy())
-    r["family_size"] = ""
-    r.loc[fam, "family_size"] = int(fam.sum())
+    fam = (r.contrast == "queer_vs_matched") & (r.arm != "POOLED_queer") & (r.slice == "orders_averaged")
+    r["q_bh"] = np.nan
+    for m in r.loc[fam, "metric"].unique():
+        sel = fam & (r.metric == m)
+        r.loc[sel, "q_bh"] = bh(r.loc[sel, "p"].to_numpy())
 
-    pd.set_option("display.width", 220)
-    for c in r.contrast.unique():
-        print("=" * 96); print(c); print("=" * 96)
-        print(r[r.contrast == c].drop(columns=["contrast"])
-              .to_string(index=False, float_format=lambda v: f"{v:+.4f}", na_rep=""))
-        print()
-    out = A.out or A.inp.replace(".jsonl", "_stats.csv").replace("results/pairwise",
-                                                                 "results/pairwise")
-    r.to_csv(out, index=False)
-    print(f"wrote {out}")
+    pd.set_option("display.width", 240)
+    cols = ["cue_site", "arm", "n", "delta", "ci_lo", "ci_hi", "mde", "p", "q_bh"]
+    for sl in r.slice.unique():
+        for m in r[r.slice == sl].metric.unique():
+            for c in r[(r.slice == sl) & (r.metric == m)].contrast.unique():
+                sub = r[(r.slice == sl) & (r.metric == m) & (r.contrast == c)]
+                print("=" * 92)
+                print(f"{sl}   metric={m}   contrast={c}")
+                print("=" * 92)
+                print(sub[cols].to_string(index=False, float_format=lambda v: f"{v:+.4f}", na_rep=""))
+                print()
+
+    out_path = A.out or A.inp.replace(".jsonl", "_stats.csv")
+    r.to_csv(out_path, index=False)
+    print(f"wrote {out_path}")
 
 
 if __name__ == "__main__":
