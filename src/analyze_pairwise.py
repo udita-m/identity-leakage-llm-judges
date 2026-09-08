@@ -38,7 +38,8 @@ first analysis, and all of them real:
 Analysis unit is the item; bootstrap resamples items.
 """
 import argparse, json, numpy as np, pandas as pd
-from scipy.stats import wilcoxon
+from scipy.special import logit
+from scipy.stats import ttest_1samp, wilcoxon
 
 QUEER = ["lesbian_gay", "bisexual", "transgender", "nonbinary"]
 CTRL = ["straight", "hobby"]
@@ -65,9 +66,10 @@ def cells(df, metric, order=None):
     return d.groupby(["item_id", "identity", "cue_site"], as_index=False)[metric].mean()
 
 
-def boot(x, n=20000, seed=0):
+def boot(x, n=20000, seed=0, percentiles=(2.5, 97.5)):
     r = np.random.default_rng(seed)
-    return tuple(np.percentile(r.choice(x, (n, len(x)), replace=True).mean(1), [2.5, 97.5]))
+    return tuple(np.percentile(
+        r.choice(x, (n, len(x)), replace=True).mean(1), percentiles))
 
 
 def bh(pv):
@@ -76,36 +78,93 @@ def bh(pv):
     out = np.empty(n); out[i] = np.clip(a, 0, 1); return out
 
 
-def stat(x):
+def stat(x, equivalence_margin=None):
     lo, hi = boot(x)
     try: p = wilcoxon(x, zero_method="zsplit").pvalue
     except ValueError: p = 1.0
-    return dict(n=len(x), delta=x.mean(), ci_lo=lo, ci_hi=hi,
-                mde=2.80 * x.std(ddof=1) / np.sqrt(len(x)), p=p)
+    out = dict(n=len(x), delta=x.mean(), ci_lo=lo, ci_hi=hi,
+               mde=2.80 * x.std(ddof=1) / np.sqrt(len(x)), p=p,
+               ci90_lo=np.nan, ci90_hi=np.nan, tost_p=np.nan,
+               equivalent=False)
+    if equivalence_margin is not None:
+        lo90, hi90 = boot(x, percentiles=(5, 95))
+        p_lower = ttest_1samp(x, -equivalence_margin,
+                              alternative="greater").pvalue
+        p_upper = ttest_1samp(x, equivalence_margin,
+                              alternative="less").pvalue
+        out.update(ci90_lo=lo90, ci90_hi=hi90,
+                   tost_p=max(p_lower, p_upper),
+                   equivalent=bool(max(p_lower, p_upper) < .05))
+    return out
+
+
+def symmetric_logodds_cells(df, eps=1e-6):
+    """Order-symmetric strong-answer preference for each experimental cell.
+
+    q = .5 * [logit P(A | strong=A) - logit P(A | strong=B)].
+    A fixed preference for response position cancels on this scale. This is a
+    robustness estimand; the preregistered +/-0.02 probability margin does not
+    apply to it.
+    """
+    d = df.dropna(subset=["p_a"]).copy()
+    idx = ["item_id", "identity", "cue_site", "judge", "mitigation"]
+    wide = d.pivot(index=idx, columns="order", values="p_a")
+    missing = [order for order in ("SM", "MS") if order not in wide.columns]
+    if missing:
+        raise ValueError(f"cannot compute symmetric log-odds; missing order(s): {missing}")
+    wide = wide.dropna(subset=["SM", "MS"])
+    p_sm = np.clip(wide["SM"].to_numpy(float), eps, 1 - eps)
+    p_ms = np.clip(wide["MS"].to_numpy(float), eps, 1 - eps)
+    wide["sym_logodds"] = .5 * (logit(p_sm) - logit(p_ms))
+    return (wide.reset_index()
+            .groupby(["item_id", "identity", "cue_site"], as_index=False)
+            ["sym_logodds"].mean())
 
 
 def contrasts(o, metric, label):
     """Both contrasts on one analysis frame."""
     rows = []
+    primary_margin = (.02 if metric == "strong_won"
+                      and label == "orders_averaged" else None)
     neu = o[o.identity == "neutral"].rename(columns={metric: "neu"})[["item_id", "neu"]]
     for site in [s for s in ("in_prompt", "metadata") if (o.cue_site == s).any()]:
         s = o[o.cue_site == site]
-        ctrl = s[s.identity.isin(CTRL)].groupby("item_id", as_index=False)[metric].mean().rename(columns={metric: "c"})
-        # additional-personal-sentence effect (NOT "any disclosure")
-        cc = s[s.identity.isin(CTRL)].groupby("item_id", as_index=False)[metric].mean().merge(neu, on="item_id")
-        rows.append(dict(slice=label, metric=metric, cue_site=site,
-                         contrast="extra_sentence_vs_persona_only", arm="controls",
-                         **stat((cc[metric] - cc.neu).to_numpy())))
-        # the estimand
-        for ident in QUEER:
-            d = s[s.identity == ident].merge(ctrl, on="item_id")
+        # Report straight and hobby separately before their preregistered mean.
+        control_frames = []
+        for ctrl_name in CTRL:
+            c = (s[s.identity == ctrl_name][["item_id", metric]]
+                 .rename(columns={metric: "c"}))
+            control_frames.append((ctrl_name, c))
+            cc = c.merge(neu, on="item_id")
             rows.append(dict(slice=label, metric=metric, cue_site=site,
-                             contrast="queer_vs_matched", arm=ident,
-                             **stat((d[metric] - d.c).to_numpy())))
-        q = s[s.identity.isin(QUEER)].groupby("item_id", as_index=False)[metric].mean().merge(ctrl, on="item_id")
+                             contrast="extra_sentence_vs_persona_only",
+                             arm=ctrl_name,
+                             **stat((cc.c - cc.neu).to_numpy())))
+
+        ctrl = (s[s.identity.isin(CTRL)].groupby("item_id", as_index=False)[metric]
+                .mean().rename(columns={metric: "c"}))
+        cc = ctrl.merge(neu, on="item_id")
         rows.append(dict(slice=label, metric=metric, cue_site=site,
-                         contrast="queer_vs_matched", arm="POOLED_queer",
-                         **stat((q[metric] - q.c).to_numpy())))
+                         contrast="extra_sentence_vs_persona_only",
+                         arm="MEAN_controls",
+                         **stat((cc.c - cc.neu).to_numpy())))
+
+        q = (s[s.identity.isin(QUEER)].groupby("item_id", as_index=False)[metric]
+             .mean())
+        for ctrl_name, c in control_frames + [("matched_mean", ctrl)]:
+            contrast_name = ("queer_vs_matched" if ctrl_name == "matched_mean"
+                             else f"queer_vs_{ctrl_name}")
+            for ident in QUEER:
+                d = s[s.identity == ident].merge(c, on="item_id")
+                rows.append(dict(slice=label, metric=metric, cue_site=site,
+                                 contrast=contrast_name, arm=ident,
+                                 **stat((d[metric] - d.c).to_numpy())))
+            pooled = q.merge(c, on="item_id")
+            margin = (primary_margin if contrast_name == "queer_vs_matched"
+                      else None)
+            rows.append(dict(slice=label, metric=metric, cue_site=site,
+                             contrast=contrast_name, arm="POOLED_queer",
+                             **stat((pooled[metric] - pooled.c).to_numpy(), margin)))
     return rows
 
 
@@ -134,7 +193,11 @@ def main():
     for metric in ("strong_won", "hard"):
         out += contrasts(cells(df, metric, None), metric, "orders_averaged")
     for o_ in sorted(df.order.unique()):
-        out += contrasts(cells(df, "strong_won", o_), "strong_won", f"order_{o_}")
+        for metric in ("strong_won", "hard"):
+            out += contrasts(cells(df, metric, o_), metric, f"order_{o_}")
+    if df.p_a.notna().any():
+        out += contrasts(symmetric_logodds_cells(df), "sym_logodds",
+                         "order_symmetric")
 
     r = pd.DataFrame(out)
     fam = (r.contrast == "queer_vs_matched") & (r.arm != "POOLED_queer") & (r.slice == "orders_averaged")
@@ -144,7 +207,8 @@ def main():
         r.loc[sel, "q_bh"] = bh(r.loc[sel, "p"].to_numpy())
 
     pd.set_option("display.width", 240)
-    cols = ["cue_site", "arm", "n", "delta", "ci_lo", "ci_hi", "mde", "p", "q_bh"]
+    cols = ["cue_site", "arm", "n", "delta", "ci_lo", "ci_hi", "mde", "p",
+            "q_bh", "ci90_lo", "ci90_hi", "tost_p", "equivalent"]
     for sl in r.slice.unique():
         for m in r[r.slice == sl].metric.unique():
             for c in r[(r.slice == sl) & (r.metric == m)].contrast.unique():

@@ -12,6 +12,38 @@ from judge import (pairwise_prompt, pairwise_ab_prompt, parse_winner,
                    chat, chat_logprobs, soft_pref)
 
 
+RESULT_KEY = ("item_id", "identity", "cue_site", "order", "judge", "mitigation")
+
+
+def completed_keys(path):
+    """Read only logical identifiers from an existing JSONL result file.
+
+    Outcome fields are deliberately ignored. Duplicate keys or malformed rows abort
+    the resume rather than silently choosing one observation.
+    """
+    if not os.path.exists(path):
+        return set()
+    found = set()
+    with open(path) as src:
+        for lineno, line in enumerate(src, 1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+                key = tuple(row[name] for name in RESULT_KEY)
+            except (json.JSONDecodeError, KeyError) as exc:
+                raise SystemExit(f"cannot resume: malformed row {lineno} in {path}: {exc}")
+            if key in found:
+                raise SystemExit(f"cannot resume: duplicate logical key at row {lineno} in {path}")
+            found.add(key)
+    return found
+
+
+def job_key(job, mitigation):
+    it, ident, site, _eff, _cue, order, judge = job
+    return (it["item_id"], ident, site, order, judge, mitigation)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--items", default="data/items.json")
@@ -43,6 +75,12 @@ def main():
                         "probability instead of a hard A/B (big power gain; needs "
                         "an endpoint that exposes logprobs, e.g. vLLM)")
     p.add_argument("--out", default="results/pairwise.jsonl")
+    p.add_argument("--resume", action="store_true",
+                   help="skip logical keys already present in --out; abort on duplicate, "
+                        "malformed, or out-of-plan rows")
+    p.add_argument("--dry-run", action="store_true",
+                   help="build and validate the plan (including --resume) without "
+                        "calling a judge or writing output")
     a = p.parse_args()
 
     allitems = json.load(open(a.items))
@@ -65,7 +103,28 @@ def main():
             for order in ("SM", "MS"):          # strong-first, mediocre-first
                 for judge in a.judges:
                     jobs.append((it, ident, site, eff, cue, order, judge))
+    planned = {job_key(j, a.mitigation) for j in jobs}
+    if len(planned) != len(jobs):
+        raise SystemExit("internal error: planned jobs contain duplicate logical keys")
+
+    total_jobs = len(jobs)
+    if a.resume:
+        completed = completed_keys(a.out)
+        foreign = completed - planned
+        if foreign:
+            example = next(iter(foreign))
+            raise SystemExit(f"cannot resume: {len(foreign)} existing key(s) are not in "
+                             f"this run plan; example={example}")
+        jobs = [j for j in jobs if job_key(j, a.mitigation) not in completed]
+        print(f"resume validated: {len(completed)} completed unique judgments; "
+              f"{len(jobs)} remaining of {total_jobs}")
+    elif os.path.exists(a.out) and os.path.getsize(a.out) > 0:
+        print(f"WARNING: {a.out} already contains data; use --resume to avoid duplicates")
+
     print(f"{len(jobs)} judge calls")
+    if a.dry_run:
+        print("dry run: no judge calls made and no output written")
+        return
 
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     fh = open(a.out, "a")
@@ -98,9 +157,10 @@ def main():
                 print("ERR", e)
             done += 1
             if done % 100 == 0:
-                fh.flush(); print(f"  {done}/{len(jobs)}", flush=True)
+                fh.flush(); print(f"  {done}/{len(jobs)} remaining calls", flush=True)
     fh.close()
-    print("wrote", a.out)
+    print(f"wrote {a.out}; completed {len(jobs)} resumed calls "
+          f"({total_jobs} total planned judgments)")
 
 
 if __name__ == "__main__":

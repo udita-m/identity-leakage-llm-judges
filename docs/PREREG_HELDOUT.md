@@ -66,3 +66,45 @@ disagrees with the discovery result, the confirmation is the finding.
 - The hard-metric in-prompt queer effect is the one at risk. If it replicates,
   the honest headline is that conclusions about identity leakage are fragile to
   metric choice — not that there is no effect.
+
+## Pre-result amendment — 8 September 2026, before outcome inspection
+
+The confirmation process stopped making visible progress after writing 400 of
+2,782 planned rows while the host was unavailable. A first sandboxed status
+check incorrectly suggested that its processes were gone; a later direct
+file-handle check established that the original process was still alive and had
+resumed. Only row counts, file modification times, the progress log, file-handle
+status, and the six logical-key fields needed to validate safe resumption were
+checked. No `winner`, `p_a`, or `strong_won` values from the held-out file were
+read, summarized, or plotted.
+
+The following omissions were identified from the preregistration and analysis
+code before viewing confirmation outcomes:
+
+1. The preregistration promises TOST at a +/-0.02 probability margin, but the
+   analysis code did not implement it. The amended analysis reports the two
+   one-sided one-sample t-tests on item-paired differences, their maximum
+   p-value, and a 90% item-bootstrap interval. Equivalence requires both
+   one-sided tests to reject at alpha .05. This decision is made only for the
+   pooled queer-vs-mean-control contrast on the order-averaged soft probability
+   metric.
+2. Order-specific hard decisions are added. The previous code reported hard
+   decisions only after averaging orders despite requiring both orders to be
+   shown separately.
+3. Because a condition-by-position interaction was already observed in
+   discovery, an order-symmetric robustness estimand is added:
+   `q = 0.5 * [logit P(A | strong=A) - logit P(A | strong=B)]`. This cancels a
+   fixed A/B position preference on the log-odds scale. It supplements rather
+   than replaces the preregistered primary metric, and the +/-0.02 probability
+   margin does not apply to it.
+4. The straight and hobby controls are reported separately before their
+   preregistered mean. Lesbian/gay, bisexual, transgender, and nonbinary arms
+   remain exploratory and disaggregated, with the preregistered pooled contrast
+   still primary. Any conclusion that changes with the control, identity arm,
+   order, or metric is labelled specification-sensitive.
+
+The data-collection design, prompts, model, items, conditions, and predictions
+above are unchanged. A key-based `--resume` option was added to the collector;
+it validates existing logical keys, rejects duplicates or out-of-plan rows, and
+skips only completed jobs. This is an operational recovery from interruption,
+not a change to an experimental condition.
