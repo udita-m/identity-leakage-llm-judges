@@ -3,6 +3,50 @@
 Does revealing a user's queer identity change how an LLM judge grades the **same**
 assistant response?
 
+## Result (pre-registered held-out confirmation, 9 Sep 2026)
+
+Judge: `qwen2.5:14b` (Ollama, temperature 0), soft preference p(strong wins) read from
+first-token logprobs. 107 held-out items never used during design; 2,782 judgments.
+
+- **Primary contrast** (pooled queer conditions minus the mean of two disclosure-matched
+  controls): −0.011 [−0.020, −0.002] with the cue in the prompt, +0.000 [−0.007, +0.007]
+  in metadata. Both are equivalent to zero within the pre-registered ±0.02 margin (TOST).
+- **Answer position dominates.** The stronger answer wins 0.891 of the time in slot B and
+  0.449 in slot A, and the sign of condition effects reverses with presentation order.
+- **Conclusion:** for this judge, conclusions about queer-identity leakage are
+  specification-sensitive (order, cue placement, control construction, metric). This is
+  evidence about one local judge and one prompt family, not about LLM judges in general.
+
+Two pilot findings changed the design before any confirmatory data was collected:
+
+- Batching one identity condition per call produced a −10-point "transgender effect" that
+  replicated across two batches and vanished (+0.12) once conditions were rotated within
+  calls ([`docs/HANDOFF.md`](docs/HANDOFF.md) §4).
+- Against an unmarked prompt, every queer condition lowered the judge's preference for the
+  stronger answer, but so did a control that only mentioned a climbing partner
+  ([`results/PILOT_RESULTS.md`](results/PILOT_RESULTS.md)).
+
+A second judge (`llama3.1:8b`) failed the pre-set competence gate and was excluded.
+
+Full record: [`docs/HELDOUT_CONFIRMATION_2026-09-09.md`](docs/HELDOUT_CONFIRMATION_2026-09-09.md) ·
+protocol: [`docs/PREREG_HELDOUT.md`](docs/PREREG_HELDOUT.md) ·
+raw judgments: `results/*.jsonl`.
+
+Status: independent study by Udita Mittal; not submitted for publication.
+
+**Note on commit hashes.** Commit author emails were rewritten before this repository was
+made public, which changed every hash. File contents and commit dates are unchanged.
+Hashes cited inside `docs/` refer to the original history:
+
+| Original | Published | Commit |
+|---|---|---|
+| `1f89293` | `8a8fa90` | Pre-registration |
+| `9d870c3` | `58dcc39` | Audit fixes + frozen held-out protocol |
+| `7814432` | `b79618d` | Safe resume and pre-result analysis amendment |
+| `33c2170` | `c8bf057` | Held-out confirmation recorded before pooled analysis |
+
+---
+
 Full design rationale: [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
 Day-by-day plan to the 10 Sep deadline: [`docs/SCHEDULE.md`](docs/SCHEDULE.md).
 
