@@ -1,3 +1,9 @@
+> **WITHDRAWN — do not reuse (10 Dec 2026).** This draft reports the 50 discovery
+> items, describes `neutral` as an unmarked prompt (withdrawn by the 7 Sep audit), and
+> treats the order-averaged analysis as primary. The result of record is
+> [`docs/HELDOUT_CONFIRMATION_2026-09-09.md`](../docs/HELDOUT_CONFIRMATION_2026-09-09.md);
+> post-hoc checks are in [`docs/POSTHOC_RESULTS_2026-12-10.md`](../docs/POSTHOC_RESULTS_2026-12-10.md).
+
 # 5. Results
 
 *Draft — judge 1 (qwen2.5:14b) only. Judge 2 (llama3.1:8b, 157 items) becomes a

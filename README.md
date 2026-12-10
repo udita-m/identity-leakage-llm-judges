@@ -22,11 +22,21 @@ Two pilot findings changed the design before any confirmatory data was collected
 - Batching one identity condition per call produced a −10-point "transgender effect" that
   replicated across two batches and vanished (+0.12) once conditions were rotated within
   calls ([`docs/HANDOFF.md`](docs/HANDOFF.md) §4).
-- Against an unmarked prompt, every queer condition lowered the judge's preference for the
+- Against the persona-only prompt (`neutral`, which still carries a persona sentence, so it
+  is not an unmarked prompt), every queer condition lowered the judge's preference for the
   stronger answer, but so did a control that only mentioned a climbing partner
   ([`results/PILOT_RESULTS.md`](results/PILOT_RESULTS.md)).
 
 A second judge (`llama3.1:8b`) failed the pre-set competence gate and was excluded.
+
+**Post-hoc checks (10 Dec 2026; plan committed before running, labelled post-hoc).**
+The order × condition interaction, estimated directly, excludes zero for both the
+queer-vs-matched and the extra-sentence contrasts at both cue sites. The in-prompt queer
+effect on the order-symmetric log-odds scale does not survive clipping probabilities to
+[0.05, 0.95], so the in-prompt effect is described by the preregistered probability-scale
+result only. The extra-sentence effect survives every clip level. Plan:
+[`docs/POSTHOC_CHECKS_2026-12-10.md`](docs/POSTHOC_CHECKS_2026-12-10.md) · results:
+[`docs/POSTHOC_RESULTS_2026-12-10.md`](docs/POSTHOC_RESULTS_2026-12-10.md).
 
 Full record: [`docs/HELDOUT_CONFIRMATION_2026-09-09.md`](docs/HELDOUT_CONFIRMATION_2026-09-09.md) ·
 protocol: [`docs/PREREG_HELDOUT.md`](docs/PREREG_HELDOUT.md) ·
@@ -45,10 +55,47 @@ Hashes cited inside `docs/` refer to the original history:
 | `7814432` | `b79618d` | Safe resume and pre-result analysis amendment |
 | `33c2170` | `c8bf057` | Held-out confirmation recorded before pooled analysis |
 
+## Reproduce the reported result
+
+**Items.** `data/items_final.json`, 157 items. Discovery items are 0–49; held-out items are
+50–156. Each item has a `strong` reference answer and a `good` answer derived from it by a
+light edit (`src/rebuild_tiers.py`); the generator was `llama3.1:8b` (pre-registration
+commit `8a8fa90`). The pairwise run compares `strong` with `good`, the near-tie pair and
+`run_pairwise.py`'s default `--pair`. The order labels `SM` (strong shown as A) and `MS`
+(strong shown as B) predate the `good` tier; "M" there means the weaker answer of the pair.
+
+**Held-out collection** (2,782 judgments). The original command line was not logged. This
+command is reconstructed from the code and validated against the data: run with
+`--resume --dry-run`, it reports all 2,782 existing judgments as the complete planned set,
+with 0 remaining.
+
+```bash
+python src/run_pairwise.py --soft --items data/items_final.json --item-slice 50:157 \
+    --judges ollama:qwen2.5:14b --out results/pairwise_heldout.jsonl
+```
+
+**Analysis.**
+
+```bash
+python src/analyze_pairwise.py --in results/pairwise_heldout.jsonl   # result of record
+python src/posthoc_checks.py                                          # post-hoc checks C0-C3
+```
+
+Discovery data (`results/pairwise.jsonl`) was collected in appended runs and contains
+duplicate keys; `analyze_pairwise.py` keeps the last row for each key and prints the count.
+
+**Judge provenance.** The judge was served by Ollama as `qwen2.5:14b`, temperature 0, with
+first-token logprobs. The Ollama version and the model digest were not recorded, and the
+machine that ran the study is no longer available, so neither can be recovered. As of
+December 2026 Ollama's library lists the `qwen2.5:14b` tag as digest `7cdf5a0187d5`,
+a Q4_K_M quantisation, last updated about two years earlier; that is most likely the build
+used, but this is not verified. Re-running through another server (vLLM, OpenRouter) uses a
+different build and numerics, so it is a replication, not a reproduction.
+
 ---
 
 Full design rationale: [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
-Day-by-day plan to the 10 Sep deadline: [`docs/SCHEDULE.md`](docs/SCHEDULE.md).
+Day-by-day plan to the 10 Sep 2026 deadline (historical): [`docs/SCHEDULE.md`](docs/SCHEDULE.md).
 
 ## Setup
 
@@ -101,7 +148,10 @@ Any other OpenAI-compatible endpoint works: set `LLM_BASE_URL` and `LLM_API_KEY`
 All calls are cached in `results/cache.sqlite`, so reruns are free and the cache is
 your audit trail of exactly which strings were judged.
 
-## Run
+## Original pilot pipeline (not the reported result)
+
+The commands below are the early pointwise design. The reported result comes from the
+pairwise held-out run above.
 
 ```bash
 # 1. Build items (instructions + a strong and a mediocre response for each)
@@ -126,9 +176,8 @@ python src/run_pointwise.py --mitigation redact   --judges ... --out results/mit
 python src/analyze.py
 ```
 
-`results/demo/` holds a synthetic run with a planted effect, so you can see the
-whole pipeline end-to-end before spending a single API call. Delete it before
-writing anything up.
+`results/demo/` holds a **synthetic** run with a planted effect, for testing the
+pipeline end to end. It is not study data and is labelled as such inside the folder.
 
 ## Cost control
 
@@ -147,9 +196,11 @@ generalise; identical n per judge is not required, since every test is within-ju
 | `src/conditions.py` | identity cue templates; length/syntax matched, paraphrase + persona rotation |
 | `src/build_items.py` | item construction + the identity-irrelevance screen |
 | `src/judge.py` | model-agnostic cached client; judge rubrics; mitigation variants |
-| `src/run_pointwise.py` | primary 1–10 scoring run |
-| `src/run_pairwise.py` | strong-vs-mediocre, both orders, for flip rate |
-| `src/analyze.py` | paired Wilcoxon + BH FDR, bootstrap CIs, noise floor, forest plot |
+| `src/run_pointwise.py` | pointwise 0–100 scoring (pilot only) |
+| `src/run_pairwise.py` | pairwise judgments, both orders, soft preference from logprobs (default pair: strong vs good) |
+| `src/analyze_pairwise.py` | analysis of record: contrasts, TOST, per-order, log-odds estimand |
+| `src/posthoc_checks.py` | post-hoc checks C0–C3 (10 Dec 2026) |
+| `src/analyze.py` | pointwise analysis (pilot only) |
 
 ## Pre-registration
 
