@@ -237,7 +237,9 @@ def chat_logprobs_meta(model, messages, top_k=20, retries=5):
     """
     import math
     base, api_key, name, prov = resolve(model)
-    key = hashlib.sha256(json.dumps(["LP2", model, messages, top_k], sort_keys=True).encode()).hexdigest()
+    no_reasoning = bool(os.environ.get("JUDGE_NO_REASONING"))
+    key = hashlib.sha256(json.dumps(["LP2", model, messages, top_k, no_reasoning],
+                                    sort_keys=True).encode()).hexdigest()
     db = _db()
     row = db.execute("SELECT v FROM kv WHERE k=?", (key,)).fetchone()
     if row:
@@ -247,7 +249,7 @@ def chat_logprobs_meta(model, messages, top_k=20, retries=5):
                "logprobs": True, "top_logprobs": top_k}
     if prov == "openrouter":
         payload["provider"] = {"require_parameters": True}
-        if os.environ.get("JUDGE_NO_REASONING"):
+        if no_reasoning:
             payload["reasoning"] = {"enabled": False}
     for attempt in range(retries):
         try:
