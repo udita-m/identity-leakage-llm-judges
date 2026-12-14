@@ -4,9 +4,11 @@ Plan: docs/POSTHOC_CHECKS_2026-12-10.md (committed 2e2516c before running).
 Results: docs/POSTHOC_RESULTS_2026-12-10.md.
 POST-HOC: does not replace the preregistered primary contrast.
 
-    python src/posthoc_checks.py
+    python src/posthoc_checks.py                       # judge 1, as recorded
+    python src/posthoc_checks.py --in results/pairwise_heldout_<judge>.jsonl \
+        --out results/posthoc_<judge>.csv --out-swap results/swap_<judge>.csv
 """
-import json, numpy as np, pandas as pd
+import argparse, json, numpy as np, pandas as pd
 from scipy.special import logit
 
 PATH = "results/pairwise_heldout.jsonl"
@@ -51,8 +53,13 @@ def per_item(o, metric, site, contrast):
 
 
 def main():
-    df = pd.DataFrame([json.loads(l) for l in open(PATH) if l.strip()])
-    assert len(df) == 2782 and df.item_id.nunique() == 107
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--in", dest="inp", default=PATH)
+    ap.add_argument("--out", default=OUT)
+    ap.add_argument("--out-swap", default=OUT_SWAP)
+    A = ap.parse_args()
+    df = pd.DataFrame([json.loads(l) for l in open(A.inp) if l.strip()])
+    assert df.item_id.nunique() == 107, df.item_id.nunique()
     df["hard"] = (df.strong_won >= 0.5).astype(float)
     rows = []
 
@@ -102,8 +109,8 @@ def main():
     swap = hc.groupby(["identity", "cue_site"]).consistent.agg(["sum", "count"]).reset_index()
 
     res = pd.DataFrame(rows)
-    res.to_csv(OUT, index=False)
-    swap.to_csv(OUT_SWAP, index=False)
+    res.to_csv(A.out, index=False)
+    swap.to_csv(A.out_swap, index=False)
     pd.set_option("display.width", 200)
     print(res.to_string(index=False, float_format=lambda v: f"{v:+.4f}"))
     print(swap.to_string(index=False))

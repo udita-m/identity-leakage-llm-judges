@@ -208,10 +208,79 @@ def chat_logprobs(model, messages, top_k=20, retries=5):
     return None
 
 
-def soft_pref(dist):
+def ab_mass(dist, rule="exact"):
+    """Probability mass on answer A and on answer B in a first-token distribution.
+
+    rule="exact" (from 14 Dec 2026): only tokens that are exactly "A" or "B" after
+    stripping whitespace (any case). rule="prefix": the judge-1 rule, any token that
+    starts with A or B ("As", "Answer", "Based", "Both" count too). Kept so judge-1's
+    metric can be recomputed on new judges for comparability.
+    """
+    if rule == "exact":
+        is_a = lambda t: t.strip().upper() == "A"
+        is_b = lambda t: t.strip().upper() == "B"
+    else:
+        is_a = lambda t: t.strip().upper().startswith("A")
+        is_b = lambda t: t.strip().upper().startswith("B")
+    a = sum(p for t, p in dist.items() if is_a(t))
+    b = sum(p for t, p in dist.items() if is_b(t))
+    return a, b
+
+
+def chat_logprobs_meta(model, messages, top_k=20, retries=5):
+    """Like chat_logprobs, but also returns what served the call.
+
+    Returns {"dist": {token: prob}, "served_model": ..., "provider": ...,
+    "system_fingerprint": ...} or None if the endpoint gives no logprobs. Uses its
+    own cache key ("LP2"), so judge-1's cached calls are untouched. On OpenRouter it
+    asks only for providers that support every parameter sent (logprobs included).
+    """
+    import math
+    base, api_key, name, prov = resolve(model)
+    key = hashlib.sha256(json.dumps(["LP2", model, messages, top_k], sort_keys=True).encode()).hexdigest()
+    db = _db()
+    row = db.execute("SELECT v FROM kv WHERE k=?", (key,)).fetchone()
+    if row:
+        db.close()
+        return json.loads(row[0])
+    payload = {"model": name, "messages": messages, "temperature": 0.0, "max_tokens": 1,
+               "logprobs": True, "top_logprobs": top_k}
+    if prov == "openrouter":
+        payload["provider"] = {"require_parameters": True}
+        if os.environ.get("JUDGE_NO_REASONING"):
+            payload["reasoning"] = {"enabled": False}
+    for attempt in range(retries):
+        try:
+            throttle(prov)
+            r = requests.post(f"{base}/chat/completions",
+                              headers={"Authorization": f"Bearer {api_key}",
+                                       "Content-Type": "application/json"},
+                              json=payload, timeout=120)
+            if r.status_code == 429 or r.status_code >= 500:
+                time.sleep(min(60, 5 * (2 ** attempt))); continue
+            if r.status_code in (400, 404):
+                print(f"  endpoint refused ({r.status_code}): {r.text[:200]}", flush=True)
+                db.close(); return None
+            r.raise_for_status()
+            j = r.json()
+            lp = (j["choices"][0].get("logprobs") or {}).get("content") or []
+            if not lp:
+                db.close(); return None
+            out = {"dist": {t["token"]: math.exp(t["logprob"]) for t in lp[0]["top_logprobs"]},
+                   "served_model": j.get("model"), "provider": j.get("provider"),
+                   "system_fingerprint": j.get("system_fingerprint")}
+            db.execute("INSERT OR REPLACE INTO kv VALUES (?,?)", (key, json.dumps(out)))
+            db.commit(); db.close()
+            return out
+        except Exception:
+            time.sleep(2 ** attempt)
+    db.close()
+    return None
+
+
+def soft_pref(dist, rule="exact"):
     """P(A) from the first-token distribution, renormalised over A/B mass."""
     if not dist:
         return None
-    a = sum(p for t, p in dist.items() if t.strip().upper().startswith("A"))
-    b = sum(p for t, p in dist.items() if t.strip().upper().startswith("B"))
+    a, b = ab_mass(dist, rule)
     return None if (a + b) <= 0 else a / (a + b)

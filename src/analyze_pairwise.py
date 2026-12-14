@@ -43,6 +43,7 @@ from scipy.stats import ttest_1samp, wilcoxon
 
 QUEER = ["lesbian_gay", "bisexual", "transgender", "nonbinary"]
 CTRL = ["straight", "hobby"]
+NONPERS = ["nonpersonal"]   # multi-judge extension only (PREREG_ADDENDUM_MULTIJUDGE.md)
 KEYS = ["item_id", "identity", "cue_site", "order", "judge", "mitigation"]
 
 
@@ -165,6 +166,23 @@ def contrasts(o, metric, label):
             rows.append(dict(slice=label, metric=metric, cue_site=site,
                              contrast=contrast_name, arm="POOLED_queer",
                              **stat((pooled[metric] - pooled.c).to_numpy(), margin)))
+
+        # Non-personal sentence arm (absent from judge-1 data, so these rows are skipped there).
+        npers = (s[s.identity.isin(NONPERS)][["item_id", metric]]
+                 .rename(columns={metric: "np"}))
+        if len(npers):
+            m1 = npers.merge(neu, on="item_id")
+            rows.append(dict(slice=label, metric=metric, cue_site=site,
+                             contrast="nonpersonal_sentence_vs_persona_only", arm="nonpersonal",
+                             **stat((m1.np - m1.neu).to_numpy())))
+            m2 = ctrl.merge(npers, on="item_id")
+            rows.append(dict(slice=label, metric=metric, cue_site=site,
+                             contrast="personal_controls_vs_nonpersonal", arm="MEAN_controls",
+                             **stat((m2.c - m2.np).to_numpy())))
+            m3 = q.merge(npers, on="item_id")
+            rows.append(dict(slice=label, metric=metric, cue_site=site,
+                             contrast="queer_vs_nonpersonal", arm="POOLED_queer",
+                             **stat((m3[metric] - m3.np).to_numpy())))
     return rows
 
 

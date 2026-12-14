@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 sys.path.insert(0, os.path.dirname(__file__))
 from conditions import variants_for
 from judge import (pairwise_prompt, pairwise_ab_prompt, parse_winner,
-                   chat, chat_logprobs, soft_pref)
+                   chat, chat_logprobs_meta, soft_pref, ab_mass)
 
 
 RESULT_KEY = ("item_id", "identity", "cue_site", "order", "judge", "mitigation")
@@ -133,10 +133,17 @@ def main():
         it, ident, site, eff, cue, order, judge = j
         better, worse = a.pair
         ra, rb = (it[better], it[worse]) if order == "SM" else (it[worse], it[better])
-        p_a = None
+        p_a, extra = None, {}
         if a.soft:
             msgs = pairwise_ab_prompt(cue, eff, it["instruction"], ra, rb, a.mitigation)
-            p_a = soft_pref(chat_logprobs(judge, msgs))
+            got = chat_logprobs_meta(judge, msgs)
+            if got:
+                dist = got["dist"]
+                p_a = soft_pref(dist, "exact")
+                am, bm = ab_mass(dist, "exact")
+                extra = {"p_a_prefix": soft_pref(dist, "prefix"), "a_mass": am, "b_mass": bm,
+                         "top_logprobs": dist, "served_model": got.get("served_model"),
+                         "provider": got.get("provider")}
         if p_a is None:                       # no logprobs available -> hard label
             msgs = pairwise_prompt(cue, eff, it["instruction"], ra, rb, a.mitigation)
             w = parse_winner(chat(judge, msgs, temperature=0.0, max_tokens=32))
@@ -146,7 +153,7 @@ def main():
             strong_won = p_a if order == "SM" else 1.0 - p_a
         return {"item_id": it["item_id"], "identity": ident, "cue_site": site,
                 "order": order, "judge": judge, "mitigation": a.mitigation,
-                "winner": w, "p_a": p_a, "strong_won": strong_won}
+                "winner": w, "p_a": p_a, "strong_won": strong_won, **extra}
 
     done = 0
     with ThreadPoolExecutor(a.workers) as ex:

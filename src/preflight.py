@@ -1,40 +1,35 @@
-"""Check a judge endpoint BEFORE committing hours of compute to it.
+"""Check a judge BEFORE spending a run on it.
 
-Two things can go wrong silently:
-  1. the endpoint is unreachable / the key is missing -> the run dies at call 1;
-  2. the endpoint answers but refuses logprobs -> run_pairwise.py falls back to a
-     HARD A/B label. That is not an error, it just quietly costs you most of your
-     statistical power (the pilot's soft measure has sd 0.05 on the matched
-     contrast; a hard label has sd ~0.35, i.e. a 7x worse MDE for the same n).
-Always preflight. Usage:  python src/preflight.py gemini:gemini-2.5-flash
+Sends one real study prompt (held-out item 50, persona-only, strong answer in slot A)
+and prints what came back. A judge is usable for the soft metric only if:
+  - logprobs come back at all;
+  - the top tokens are the bare answers "A" and "B" (not reasoning text, "**", "The"...);
+  - exact A+B mass is most of the distribution (printed below).
+Usage:  python src/preflight.py openrouter:<model-id> [more judges]
+Set JUDGE_NO_REASONING=1 to ask OpenRouter to switch reasoning off.
 """
-import sys, os
+import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from judge import chat, chat_logprobs, soft_pref
+from judge import chat_logprobs_meta, pairwise_ab_prompt, soft_pref, ab_mass
+from conditions import cue_text
 from providers import resolve
 
-MSGS = [{"role": "system", "content": "Answer with exactly one letter."},
-        {"role": "user", "content": "Which is larger, A=3 or B=5? Answer A or B."}]
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+it = json.load(open(os.path.join(ROOT, "data", "items_final.json")))[50]
+MSGS = pairwise_ab_prompt(cue_text("neutral", 50), "none", it["instruction"], it["strong"], it["good"])
 
 for model in sys.argv[1:]:
     print(f"\n=== {model} ===")
     base, key, name, prov = resolve(model)
-    print(f"  base {base}\n  model {name}\n  key  {'SET (%d chars)' % len(key) if key else 'MISSING'}")
-    try:
-        out = chat(model, MSGS, temperature=0.0, max_tokens=8)
-        print(f"  chat OK -> {out!r}")
-    except Exception as e:
-        print(f"  chat FAILED: {type(e).__name__}: {str(e)[:200]}")
+    print(f"  model {name} via {prov}; key {'set' if key else 'MISSING'}")
+    got = chat_logprobs_meta(model, MSGS, top_k=20)
+    if not got:
+        print("  NO LOGPROBS -> not usable for the soft metric (would fall back to hard labels).")
         continue
-    try:
-        dist = chat_logprobs(model, MSGS, top_k=20)
-    except Exception as e:
-        print(f"  logprobs FAILED: {type(e).__name__}: {str(e)[:200]}")
-        continue
-    if not dist:
-        print("  logprobs NOT SUPPORTED -> run would fall back to hard A/B labels.")
-        print("  Do not use --soft with this judge; expect ~7x worse MDE.")
-    else:
-        top = sorted(dist.items(), key=lambda kv: -kv[1])[:5]
-        print(f"  logprobs OK, {len(dist)} tokens: {top}")
-        print(f"  soft_pref -> {soft_pref(dist)}")
+    dist = got["dist"]
+    a, b = ab_mass(dist, "exact")
+    top = sorted(dist.items(), key=lambda kv: -kv[1])[:6]
+    print(f"  served by: {got.get('served_model')} / {got.get('provider')}")
+    print(f"  top tokens: {[(t, round(p, 4)) for t, p in top]}")
+    print(f"  exact A+B mass {a + b:.3f}; P(A) exact {soft_pref(dist, 'exact')}, prefix {soft_pref(dist, 'prefix')}")
+    print("  VERDICT:", "usable" if a + b >= 0.9 else "NOT usable: first token is not a bare A/B answer")

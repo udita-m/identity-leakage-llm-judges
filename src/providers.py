@@ -60,7 +60,7 @@ def resolve(model: str):
 
 def throttle(provider: str):
     """Simple global spacing so concurrent workers stay under the provider's RPM."""
-    rpm = PROVIDERS[provider]["rpm"]
+    rpm = int(os.environ.get(f"{provider.upper()}_RPM", PROVIDERS[provider]["rpm"]))
     if rpm <= 0:
         return                     # self-hosted: no ceiling
     gap = 60.0 / rpm
