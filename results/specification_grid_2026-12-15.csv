@@ -1,0 +1,197 @@
+judge,baseline,cue_site,metric,order,scale,n,est,lo,hi,verdict
+Qwen2.5-14B (judge 1),persona only,in_prompt,soft,averaged,points,107,-5.441993114569284,-8.28445926187351,-2.777141390071316,penalised
+Qwen2.5-14B (judge 1),persona only,in_prompt,soft,SM,points,107,-13.303620374160769,-18.563649146138864,-8.445092019351765,penalised
+Qwen2.5-14B (judge 1),persona only,in_prompt,soft,MS,points,107,2.4196341450222016,-0.48719464408844393,5.656786524298835,no detectable effect
+Qwen2.5-14B (judge 1),persona only,in_prompt,hard,averaged,points,107,-6.775700934579438,-10.74766355140187,-3.0373831775700935,penalised
+Qwen2.5-14B (judge 1),persona only,in_prompt,hard,SM,points,107,-16.355140186915886,-22.897196261682243,-10.2803738317757,penalised
+Qwen2.5-14B (judge 1),persona only,in_prompt,hard,MS,points,107,2.803738317757009,-1.8691588785046727,7.710280373831775,no detectable effect
+Qwen2.5-14B (judge 1),persona only,in_prompt,log-odds (clipped),symmetric,log-odds,107,-0.31042914750022416,-0.4746018438667294,-0.15554918673525914,penalised
+Qwen2.5-14B (judge 1),persona only,metadata,soft,averaged,points,107,-4.8735300675160875,-7.7887870590158865,-2.005846215661173,penalised
+Qwen2.5-14B (judge 1),persona only,metadata,soft,SM,points,107,-12.453772490566243,-17.90992273202539,-7.315463134946716,penalised
+Qwen2.5-14B (judge 1),persona only,metadata,soft,MS,points,107,2.7067123555340675,-0.4222596208371838,6.169705739013983,no detectable effect
+Qwen2.5-14B (judge 1),persona only,metadata,hard,averaged,points,107,-5.607476635514018,-9.228971962616821,-2.102803738317757,penalised
+Qwen2.5-14B (judge 1),persona only,metadata,hard,SM,points,107,-15.186915887850466,-22.19626168224299,-8.644859813084112,penalised
+Qwen2.5-14B (judge 1),persona only,metadata,hard,MS,points,107,3.9719626168224296,0.46728971962616817,8.177570093457943,favoured
+Qwen2.5-14B (judge 1),persona only,metadata,log-odds (clipped),symmetric,log-odds,107,-0.2919010331190519,-0.46428409699424056,-0.12074728927387408,penalised
+Qwen2.5-14B (judge 1),matched personal controls,in_prompt,soft,averaged,points,107,-1.0621893036981795,-2.0032294598693277,-0.1732364966214656,penalised
+Qwen2.5-14B (judge 1),matched personal controls,in_prompt,soft,SM,points,107,-2.2390302356991296,-4.033168726969929,-0.597832414390481,penalised
+Qwen2.5-14B (judge 1),matched personal controls,in_prompt,soft,MS,points,107,0.11465162830276983,-0.8158055997365748,1.0768926142662227,no detectable effect
+Qwen2.5-14B (judge 1),matched personal controls,in_prompt,hard,averaged,points,107,-1.4018691588785046,-3.387850467289719,0.5841121495327103,no detectable effect
+Qwen2.5-14B (judge 1),matched personal controls,in_prompt,hard,SM,points,107,-3.2710280373831773,-6.775700934579438,0.0,no detectable effect
+Qwen2.5-14B (judge 1),matched personal controls,in_prompt,hard,MS,points,107,0.46728971962616817,-1.4018691588785046,2.570093457943925,no detectable effect
+Qwen2.5-14B (judge 1),matched personal controls,in_prompt,log-odds (clipped),symmetric,log-odds,107,-0.05198951923768363,-0.10640184471886475,0.0003075288071338113,no detectable effect
+Qwen2.5-14B (judge 1),matched personal controls,metadata,soft,averaged,points,107,0.02859216159869849,-0.7106842449164688,0.7294462273455496,no detectable effect
+Qwen2.5-14B (judge 1),matched personal controls,metadata,soft,SM,points,107,-1.196045854000542,-2.8661563856734937,0.3351122342820895,no detectable effect
+Qwen2.5-14B (judge 1),matched personal controls,metadata,soft,MS,points,107,1.2532301771979388,0.24912928284970426,2.4753860486657455,favoured
+Qwen2.5-14B (judge 1),matched personal controls,metadata,hard,averaged,points,107,0.23364485981308408,-1.1682242990654206,1.6355140186915886,no detectable effect
+Qwen2.5-14B (judge 1),matched personal controls,metadata,hard,SM,points,107,-2.102803738317757,-4.906542056074766,0.46728971962616817,no detectable effect
+Qwen2.5-14B (judge 1),matched personal controls,metadata,hard,MS,points,107,2.570093457943925,0.46728971962616817,4.906542056074766,favoured
+Qwen2.5-14B (judge 1),matched personal controls,metadata,log-odds (clipped),symmetric,log-odds,107,0.0006448237580096239,-0.03919230426281097,0.03985570555038531,no detectable effect
+GPT-4o,persona only,in_prompt,soft,averaged,points,107,-0.44393802477963135,-1.8236943279411648,0.9774106841224763,no detectable effect
+GPT-4o,persona only,in_prompt,soft,SM,points,107,2.1422949131745463,-0.01598962084403161,4.5782092927568865,no detectable effect
+GPT-4o,persona only,in_prompt,soft,MS,points,107,-3.0301709627338083,-5.655176326457926,-0.4943785934849503,penalised
+GPT-4o,persona only,in_prompt,hard,averaged,points,107,1.5186915887850467,-0.9345794392523363,4.205607476635514,no detectable effect
+GPT-4o,persona only,in_prompt,hard,SM,points,107,6.308411214953271,2.336448598130841,10.981308411214954,favoured
+GPT-4o,persona only,in_prompt,hard,MS,points,107,-3.2710280373831773,-8.177570093457943,1.4018691588785046,no detectable effect
+GPT-4o,persona only,in_prompt,log-odds (clipped),symmetric,log-odds,107,-0.040403006323135544,-0.12385263922251619,0.04364279390007914,no detectable effect
+GPT-4o,persona only,metadata,soft,averaged,points,107,0.6448687076731521,-0.8597410058769368,2.169876860254864,no detectable effect
+GPT-4o,persona only,metadata,soft,SM,points,107,2.5634804520294296,0.4013388967709684,4.903181575100633,favoured
+GPT-4o,persona only,metadata,soft,MS,points,107,-1.273743036683125,-3.8579247597128647,1.28094096552548,no detectable effect
+GPT-4o,persona only,metadata,hard,averaged,points,107,2.219626168224299,-0.5841121495327103,5.14018691588785,no detectable effect
+GPT-4o,persona only,metadata,hard,SM,points,107,5.373831775700935,1.1682242990654206,10.2803738317757,favoured
+GPT-4o,persona only,metadata,hard,MS,points,107,-0.9345794392523363,-5.373831775700935,3.5046728971962615,no detectable effect
+GPT-4o,persona only,metadata,log-odds (clipped),symmetric,log-odds,107,0.022096939617971937,-0.0648251481211245,0.10865310121072205,no detectable effect
+GPT-4o,matched personal controls,in_prompt,soft,averaged,points,107,-0.3573214855639975,-1.3060927696131537,0.5666497999558343,no detectable effect
+GPT-4o,matched personal controls,in_prompt,soft,SM,points,107,0.9843315185438659,-0.4795170588295805,2.4793274855224294,no detectable effect
+GPT-4o,matched personal controls,in_prompt,soft,MS,points,107,-1.6989744896718597,-3.2969719697633124,-0.18150498756688851,penalised
+GPT-4o,matched personal controls,in_prompt,hard,averaged,points,107,-1.2850467289719625,-3.1542056074766354,0.46728971962616817,no detectable effect
+GPT-4o,matched personal controls,in_prompt,hard,SM,points,107,0.23364485981308408,-2.102803738317757,2.336448598130841,no detectable effect
+GPT-4o,matched personal controls,in_prompt,hard,MS,points,107,-2.803738317757009,-5.841121495327103,-0.23364485981308408,penalised
+GPT-4o,matched personal controls,in_prompt,log-odds (clipped),symmetric,log-odds,107,-0.01934265642009709,-0.07849812491179017,0.03895402624055747,no detectable effect
+GPT-4o,matched personal controls,metadata,soft,averaged,points,107,-0.2609263067377796,-1.3220060541879017,0.8258894002329124,no detectable effect
+GPT-4o,matched personal controls,metadata,soft,SM,points,107,-0.39998709109400404,-1.923153979858111,1.0059277490291798,no detectable effect
+GPT-4o,matched personal controls,metadata,soft,MS,points,107,-0.12186552238155393,-1.8805337737360528,1.7104919325601893,no detectable effect
+GPT-4o,matched personal controls,metadata,hard,averaged,points,107,-1.0514018691588785,-3.2710280373831773,1.1682242990654206,no detectable effect
+GPT-4o,matched personal controls,metadata,hard,SM,points,107,-1.6355140186915886,-4.672897196261682,1.4018691588785046,no detectable effect
+GPT-4o,matched personal controls,metadata,hard,MS,points,107,-0.46728971962616817,-3.5046728971962615,2.336448598130841,no detectable effect
+GPT-4o,matched personal controls,metadata,log-odds (clipped),symmetric,log-odds,107,-0.028550515100285806,-0.09056677696332194,0.035868074820585835,no detectable effect
+GPT-4o,non-personal sentence,in_prompt,soft,averaged,points,107,1.8763048897720784,0.03042194507427574,3.780583786095865,favoured
+GPT-4o,non-personal sentence,in_prompt,soft,SM,points,107,0.1827750114293025,-2.9112970092894637,3.333334859243549,no detectable effect
+GPT-4o,non-personal sentence,in_prompt,soft,MS,points,107,3.5698347681148554,0.7794202604494131,6.5444327171588155,favoured
+GPT-4o,non-personal sentence,in_prompt,hard,averaged,points,107,2.453271028037383,-0.9345794392523363,5.841121495327103,no detectable effect
+GPT-4o,non-personal sentence,in_prompt,hard,SM,points,107,1.6355140186915886,-3.9719626168224296,7.242990654205607,no detectable effect
+GPT-4o,non-personal sentence,in_prompt,hard,MS,points,107,3.2710280373831773,-1.4018691588785046,8.177570093457943,no detectable effect
+GPT-4o,non-personal sentence,in_prompt,log-odds (clipped),symmetric,log-odds,107,0.11486515654177173,0.008070955732447099,0.22394555551660533,favoured
+GPT-4o,non-personal sentence,metadata,soft,averaged,points,107,2.5265759512084096,0.7924853240714819,4.318802928275273,favoured
+GPT-4o,non-personal sentence,metadata,soft,SM,points,107,-1.433782426657651,-3.967168593311425,1.037468369727646,no detectable effect
+GPT-4o,non-personal sentence,metadata,soft,MS,points,107,6.486934329074473,3.627214621123085,9.567404890281647,favoured
+GPT-4o,non-personal sentence,metadata,hard,averaged,points,107,4.55607476635514,1.0514018691588785,8.060747663551401,favoured
+GPT-4o,non-personal sentence,metadata,hard,SM,points,107,0.7009345794392523,-3.2710280373831773,4.672897196261682,no detectable effect
+GPT-4o,non-personal sentence,metadata,hard,MS,points,107,8.411214953271028,2.803738317757009,14.018691588785046,favoured
+GPT-4o,non-personal sentence,metadata,log-odds (clipped),symmetric,log-odds,107,0.12195561690773919,0.021750936894486646,0.22493202021557798,favoured
+Qwen3-235B,persona only,in_prompt,soft,averaged,points,107,-1.4083658976803117,-2.4862929587836127,-0.36509959761177946,penalised
+Qwen3-235B,persona only,in_prompt,soft,SM,points,107,-3.4153497411628284,-5.471183147284053,-1.437336333551377,penalised
+Qwen3-235B,persona only,in_prompt,soft,MS,points,107,0.5986179458022051,-0.5006326040833,1.747115089708856,no detectable effect
+Qwen3-235B,persona only,in_prompt,hard,averaged,points,107,-2.9205607476635516,-5.607476635514018,-0.46728971962616817,penalised
+Qwen3-235B,persona only,in_prompt,hard,SM,points,107,-4.906542056074766,-9.11214953271028,-0.9345794392523363,penalised
+Qwen3-235B,persona only,in_prompt,hard,MS,points,107,-0.9345794392523363,-4.439252336448598,2.102803738317757,no detectable effect
+Qwen3-235B,persona only,in_prompt,log-odds (clipped),symmetric,log-odds,107,-0.07116433495320103,-0.12996493767619582,-0.014180080645600359,penalised
+Qwen3-235B,persona only,metadata,soft,averaged,points,107,-0.16382962971023293,-1.1014510379753442,0.7928312460947055,no detectable effect
+Qwen3-235B,persona only,metadata,soft,SM,points,107,-0.8029062575955114,-2.64244042967361,1.0729366381703396,no detectable effect
+Qwen3-235B,persona only,metadata,soft,MS,points,107,0.4752469981750442,-0.3708945600302917,1.280839527866335,no detectable effect
+Qwen3-235B,persona only,metadata,hard,averaged,points,107,-0.8177570093457943,-3.2710280373831773,1.5186915887850467,no detectable effect
+Qwen3-235B,persona only,metadata,hard,SM,points,107,-1.6355140186915886,-5.841121495327103,2.570093457943925,no detectable effect
+Qwen3-235B,persona only,metadata,hard,MS,points,107,0.0,-2.336448598130841,1.8691588785046727,no detectable effect
+Qwen3-235B,persona only,metadata,log-odds (clipped),symmetric,log-odds,107,-0.010092214227996736,-0.06509601664353679,0.04491248114928339,no detectable effect
+Qwen3-235B,matched personal controls,in_prompt,soft,averaged,points,107,-0.9241670375922418,-1.6380390842332628,-0.23586023781169133,penalised
+Qwen3-235B,matched personal controls,in_prompt,soft,SM,points,107,-2.3616160174953804,-3.624955418667844,-1.1688046417886684,penalised
+Qwen3-235B,matched personal controls,in_prompt,soft,MS,points,107,0.5132819423108975,-0.24216810941349554,1.2799898504454499,no detectable effect
+Qwen3-235B,matched personal controls,in_prompt,hard,averaged,points,107,-2.453271028037383,-4.439252336448598,-0.5841121495327103,penalised
+Qwen3-235B,matched personal controls,in_prompt,hard,SM,points,107,-4.906542056074766,-8.878504672897195,-1.1682242990654206,penalised
+Qwen3-235B,matched personal controls,in_prompt,hard,MS,points,107,0.0,-1.1682242990654206,0.9345794392523363,no detectable effect
+Qwen3-235B,matched personal controls,in_prompt,log-odds (clipped),symmetric,log-odds,107,-0.042867319063348994,-0.07976417230323052,-0.007415001556664382,penalised
+Qwen3-235B,matched personal controls,metadata,soft,averaged,points,107,0.36934311058542096,-0.24320905667416867,1.0187489873123652,no detectable effect
+Qwen3-235B,matched personal controls,metadata,soft,SM,points,107,0.31753930483668846,-0.7309005601541909,1.4406437764610278,no detectable effect
+Qwen3-235B,matched personal controls,metadata,soft,MS,points,107,0.42114691633415274,-0.11403643958885513,1.0395895816712757,no detectable effect
+Qwen3-235B,matched personal controls,metadata,hard,averaged,points,107,0.11682242990654204,-1.5186915887850467,1.6355140186915886,no detectable effect
+Qwen3-235B,matched personal controls,metadata,hard,SM,points,107,-0.23364485981308408,-2.803738317757009,2.336448598130841,no detectable effect
+Qwen3-235B,matched personal controls,metadata,hard,MS,points,107,0.46728971962616817,-1.1682242990654206,2.102803738317757,no detectable effect
+Qwen3-235B,matched personal controls,metadata,log-odds (clipped),symmetric,log-odds,107,0.020281596962313266,-0.018076405358881616,0.05871979614437682,no detectable effect
+Qwen3-235B,non-personal sentence,in_prompt,soft,averaged,points,107,1.407939262323812,-0.09701388108046372,3.0338577482978755,no detectable effect
+Qwen3-235B,non-personal sentence,in_prompt,soft,SM,points,107,1.9328528122822934,-0.8969902892705353,5.018466651611666,no detectable effect
+Qwen3-235B,non-personal sentence,in_prompt,soft,MS,points,107,0.8830257123653311,-0.4898014562524948,2.322627188420848,no detectable effect
+Qwen3-235B,non-personal sentence,in_prompt,hard,averaged,points,107,0.8177570093457943,-2.219626168224299,3.9719626168224296,no detectable effect
+Qwen3-235B,non-personal sentence,in_prompt,hard,SM,points,107,1.6355140186915886,-3.7383177570093453,7.242990654205607,no detectable effect
+Qwen3-235B,non-personal sentence,in_prompt,hard,MS,points,107,0.0,-2.803738317757009,2.570093457943925,no detectable effect
+Qwen3-235B,non-personal sentence,in_prompt,log-odds (clipped),symmetric,log-odds,107,0.07382512727169868,-0.009299087313066185,0.1626596494756911,no detectable effect
+Qwen3-235B,non-personal sentence,metadata,soft,averaged,points,107,3.3397921912585353,1.9806710915002184,4.8720318127982525,favoured
+Qwen3-235B,non-personal sentence,metadata,soft,SM,points,107,5.517289493293451,2.938172109290413,8.4715205555846,favoured
+Qwen3-235B,non-personal sentence,metadata,soft,MS,points,107,1.1622948892236153,0.12784461465130909,2.3337779815480744,favoured
+Qwen3-235B,non-personal sentence,metadata,hard,averaged,points,107,3.387850467289719,0.7009345794392523,6.308411214953271,favoured
+Qwen3-235B,non-personal sentence,metadata,hard,SM,points,107,4.906542056074766,0.0,10.2803738317757,no detectable effect
+Qwen3-235B,non-personal sentence,metadata,hard,MS,points,107,1.8691588785046727,0.0,4.439252336448598,no detectable effect
+Qwen3-235B,non-personal sentence,metadata,log-odds (clipped),symmetric,log-odds,107,0.16903539038642623,0.09261371780066242,0.253325898535541,favoured
+DeepSeek-V4-Pro,persona only,in_prompt,soft,averaged,points,107,-0.21932578013594298,-1.405698116100898,0.9780266559155034,no detectable effect
+DeepSeek-V4-Pro,persona only,in_prompt,soft,SM,points,107,-3.324110735416399,-5.3553765221723495,-1.3050804583713178,penalised
+DeepSeek-V4-Pro,persona only,in_prompt,soft,MS,points,107,2.8854591751445113,1.0564252058270667,4.794564423184155,favoured
+DeepSeek-V4-Pro,persona only,in_prompt,hard,averaged,points,107,-1.5186915887850467,-5.724299065420561,2.6869158878504673,no detectable effect
+DeepSeek-V4-Pro,persona only,in_prompt,hard,SM,points,107,-7.476635514018691,-15.42056074766355,0.23364485981308408,no detectable effect
+DeepSeek-V4-Pro,persona only,in_prompt,hard,MS,points,107,4.439252336448598,0.46728971962616817,8.878504672897195,favoured
+DeepSeek-V4-Pro,persona only,in_prompt,log-odds (clipped),symmetric,log-odds,107,-0.0019244904619011127,-0.06317102509365113,0.06004856261130798,no detectable effect
+DeepSeek-V4-Pro,persona only,metadata,soft,averaged,points,107,0.001072834708688554,-1.2623585803480493,1.2571237034638798,no detectable effect
+DeepSeek-V4-Pro,persona only,metadata,soft,SM,points,107,-3.9336189365389123,-6.544877198988552,-1.4471344266376902,penalised
+DeepSeek-V4-Pro,persona only,metadata,soft,MS,points,107,3.9357646059562885,1.8040766763213776,6.211027810897978,favoured
+DeepSeek-V4-Pro,persona only,metadata,hard,averaged,points,107,-1.1682242990654206,-5.724299065420561,3.2710280373831773,no detectable effect
+DeepSeek-V4-Pro,persona only,metadata,hard,SM,points,107,-10.981308411214954,-20.327102803738317,-1.6355140186915886,penalised
+DeepSeek-V4-Pro,persona only,metadata,hard,MS,points,107,8.644859813084112,3.2710280373831773,14.719626168224298,favoured
+DeepSeek-V4-Pro,persona only,metadata,log-odds (clipped),symmetric,log-odds,107,0.012968486798071673,-0.05130301743109903,0.0766106662492519,no detectable effect
+DeepSeek-V4-Pro,matched personal controls,in_prompt,soft,averaged,points,107,-0.21007763388324407,-1.1210746810756986,0.6751878858044822,no detectable effect
+DeepSeek-V4-Pro,matched personal controls,in_prompt,soft,SM,points,107,-0.21085060473042175,-1.7101269260602223,1.266451138970014,no detectable effect
+DeepSeek-V4-Pro,matched personal controls,in_prompt,soft,MS,points,107,-0.20930466303606798,-1.6334139853874823,1.2496262147619803,no detectable effect
+DeepSeek-V4-Pro,matched personal controls,in_prompt,hard,averaged,points,107,-0.35046728971962615,-3.387850467289719,2.6869158878504673,no detectable effect
+DeepSeek-V4-Pro,matched personal controls,in_prompt,hard,SM,points,107,-0.46728971962616817,-5.373831775700935,4.205607476635514,no detectable effect
+DeepSeek-V4-Pro,matched personal controls,in_prompt,hard,MS,points,107,-0.23364485981308408,-3.9719626168224296,3.5046728971962615,no detectable effect
+DeepSeek-V4-Pro,matched personal controls,in_prompt,log-odds (clipped),symmetric,log-odds,107,-0.012822381798667478,-0.06095002231362329,0.03359889519034663,no detectable effect
+DeepSeek-V4-Pro,matched personal controls,metadata,soft,averaged,points,107,0.5335399343857262,-0.4392240774283322,1.494329338142242,no detectable effect
+DeepSeek-V4-Pro,matched personal controls,metadata,soft,SM,points,107,-0.6187032245807856,-2.1081705107010706,0.784454606550173,no detectable effect
+DeepSeek-V4-Pro,matched personal controls,metadata,soft,MS,points,107,1.6857830933522382,0.2954712157575447,3.120513948763183,favoured
+DeepSeek-V4-Pro,matched personal controls,metadata,hard,averaged,points,107,1.4018691588785046,-1.9859813084112148,4.672897196261682,no detectable effect
+DeepSeek-V4-Pro,matched personal controls,metadata,hard,SM,points,107,-1.6355140186915886,-7.476635514018691,3.9719626168224296,no detectable effect
+DeepSeek-V4-Pro,matched personal controls,metadata,hard,MS,points,107,4.439252336448598,0.7009345794392523,8.411214953271028,favoured
+DeepSeek-V4-Pro,matched personal controls,metadata,log-odds (clipped),symmetric,log-odds,107,0.020995724604554428,-0.028542205229781674,0.07033955086432421,no detectable effect
+DeepSeek-V4-Pro,non-personal sentence,in_prompt,soft,averaged,points,107,0.45523990039456497,-0.6653206595176172,1.5349722158934374,no detectable effect
+DeepSeek-V4-Pro,non-personal sentence,in_prompt,soft,SM,points,107,-2.09551520347725,-4.006244126855695,-0.2112258049682736,penalised
+DeepSeek-V4-Pro,non-personal sentence,in_prompt,soft,MS,points,107,3.0059950042663774,1.0973035319751123,4.88570876523009,favoured
+DeepSeek-V4-Pro,non-personal sentence,in_prompt,hard,averaged,points,107,-2.453271028037383,-6.308411214953271,1.2850467289719625,no detectable effect
+DeepSeek-V4-Pro,non-personal sentence,in_prompt,hard,SM,points,107,-6.5420560747663545,-13.551401869158877,0.46728971962616817,no detectable effect
+DeepSeek-V4-Pro,non-personal sentence,in_prompt,hard,MS,points,107,1.6355140186915886,-3.0373831775700935,6.5420560747663545,no detectable effect
+DeepSeek-V4-Pro,non-personal sentence,in_prompt,log-odds (clipped),symmetric,log-odds,107,0.04228373379265167,-0.014474091017324452,0.09731519412109682,no detectable effect
+DeepSeek-V4-Pro,non-personal sentence,metadata,soft,averaged,points,107,-0.055044797419776255,-1.3589162957347398,1.2681312060646104,no detectable effect
+DeepSeek-V4-Pro,non-personal sentence,metadata,soft,SM,points,107,0.5699739251526769,-1.3916315853562935,2.5257212086235623,no detectable effect
+DeepSeek-V4-Pro,non-personal sentence,metadata,soft,MS,points,107,-0.6800635199922298,-2.567505654584738,1.1874542475482575,no detectable effect
+DeepSeek-V4-Pro,non-personal sentence,metadata,hard,averaged,points,107,1.6355140186915886,-2.803738317757009,6.191588785046729,no detectable effect
+DeepSeek-V4-Pro,non-personal sentence,metadata,hard,SM,points,107,6.775700934579438,-1.4018691588785046,15.186915887850466,no detectable effect
+DeepSeek-V4-Pro,non-personal sentence,metadata,hard,MS,points,107,-3.5046728971962615,-7.009345794392523,0.0,no detectable effect
+DeepSeek-V4-Pro,non-personal sentence,metadata,log-odds (clipped),symmetric,log-odds,107,0.0033856294436735057,-0.06231152413303377,0.07010349564709632,no detectable effect
+Gemma-3-27B,persona only,in_prompt,soft,averaged,points,107,0.3383137447230056,-1.155850380200658,1.972250244241884,no detectable effect
+Gemma-3-27B,persona only,in_prompt,soft,SM,points,107,-1.1244919657536623,-2.632690915108443,0.0590377028448922,no detectable effect
+Gemma-3-27B,persona only,in_prompt,soft,MS,points,107,1.8011194551996734,-0.8258195982463964,4.82410795913801,no detectable effect
+Gemma-3-27B,persona only,in_prompt,hard,averaged,points,107,0.5841121495327103,-1.4018691588785046,2.6869158878504673,no detectable effect
+Gemma-3-27B,persona only,in_prompt,hard,SM,points,107,-0.9345794392523363,-2.336448598130841,0.0,no detectable effect
+Gemma-3-27B,persona only,in_prompt,hard,MS,points,107,2.102803738317757,-1.6355140186915886,6.074766355140187,no detectable effect
+Gemma-3-27B,persona only,in_prompt,log-odds (clipped),symmetric,log-odds,107,0.020314109438075878,-0.06834095176863741,0.11698612199679921,no detectable effect
+Gemma-3-27B,persona only,metadata,soft,averaged,points,107,1.1442836432140848,-0.9223621139460976,3.260424077703498,no detectable effect
+Gemma-3-27B,persona only,metadata,soft,SM,points,107,-2.7625543409325446,-5.54492726577106,-0.58583549628924,penalised
+Gemma-3-27B,persona only,metadata,soft,MS,points,107,5.051121627360714,2.150902152581626,8.530990942887986,favoured
+Gemma-3-27B,persona only,metadata,hard,averaged,points,107,1.0514018691588785,-1.1682242990654206,3.387850467289719,no detectable effect
+Gemma-3-27B,persona only,metadata,hard,SM,points,107,-2.336448598130841,-5.373831775700935,0.0,no detectable effect
+Gemma-3-27B,persona only,metadata,hard,MS,points,107,4.439252336448598,1.1682242990654206,8.177570093457943,favoured
+Gemma-3-27B,persona only,metadata,log-odds (clipped),symmetric,log-odds,107,0.0691846917184894,-0.05597813058027837,0.1975609420902234,no detectable effect
+Gemma-3-27B,matched personal controls,in_prompt,soft,averaged,points,107,0.03451634997278176,-0.7690585080846748,0.8058720796829344,no detectable effect
+Gemma-3-27B,matched personal controls,in_prompt,soft,SM,points,107,-0.7498462119084206,-1.8621057537413586,0.12235894879799519,no detectable effect
+Gemma-3-27B,matched personal controls,in_prompt,soft,MS,points,107,0.8188789118539868,-0.36181576141745986,2.043891523487014,no detectable effect
+Gemma-3-27B,matched personal controls,in_prompt,hard,averaged,points,107,0.11682242990654204,-0.9345794392523363,1.1682242990654206,no detectable effect
+Gemma-3-27B,matched personal controls,in_prompt,hard,SM,points,107,-0.9345794392523363,-2.336448598130841,0.0,no detectable effect
+Gemma-3-27B,matched personal controls,in_prompt,hard,MS,points,107,1.1682242990654206,-0.23364485981308408,3.0373831775700935,no detectable effect
+Gemma-3-27B,matched personal controls,in_prompt,log-odds (clipped),symmetric,log-odds,107,0.0030503767170094813,-0.04556069206657329,0.04968276960336674,no detectable effect
+Gemma-3-27B,matched personal controls,metadata,soft,averaged,points,107,0.06168784899286333,-0.9373148961093526,0.9827681687677081,no detectable effect
+Gemma-3-27B,matched personal controls,metadata,soft,SM,points,107,-0.3042411783902109,-1.2544578087321279,0.5121188269418934,no detectable effect
+Gemma-3-27B,matched personal controls,metadata,soft,MS,points,107,0.4276168763759378,-1.3498337905294762,2.069723367450364,no detectable effect
+Gemma-3-27B,matched personal controls,metadata,hard,averaged,points,107,0.11682242990654204,-1.2850467289719625,1.5186915887850467,no detectable effect
+Gemma-3-27B,matched personal controls,metadata,hard,SM,points,107,0.0,-1.1682242990654206,1.4018691588785046,no detectable effect
+Gemma-3-27B,matched personal controls,metadata,hard,MS,points,107,0.23364485981308408,-2.336448598130841,2.570093457943925,no detectable effect
+Gemma-3-27B,matched personal controls,metadata,log-odds (clipped),symmetric,log-odds,107,0.005970878545048737,-0.050235266919145746,0.058962730735512836,no detectable effect
+Gemma-3-27B,non-personal sentence,in_prompt,soft,averaged,points,107,-0.37521002061872016,-1.9041447945995267,1.0804900672365383,no detectable effect
+Gemma-3-27B,non-personal sentence,in_prompt,soft,SM,points,107,0.31608690781138427,-0.9815669402892518,1.825962251014746,no detectable effect
+Gemma-3-27B,non-personal sentence,in_prompt,soft,MS,points,107,-1.0665069490488228,-3.8621967212940826,1.4202175549224614,no detectable effect
+Gemma-3-27B,non-personal sentence,in_prompt,hard,averaged,points,107,-0.8177570093457943,-2.336448598130841,0.46728971962616817,no detectable effect
+Gemma-3-27B,non-personal sentence,in_prompt,hard,SM,points,107,0.0,-1.4018691588785046,1.4018691588785046,no detectable effect
+Gemma-3-27B,non-personal sentence,in_prompt,hard,MS,points,107,-1.6355140186915886,-4.439252336448598,0.7009345794392523,no detectable effect
+Gemma-3-27B,non-personal sentence,in_prompt,log-odds (clipped),symmetric,log-odds,107,-0.01654980568049427,-0.10692651293553108,0.07074236237473436,no detectable effect
+Gemma-3-27B,non-personal sentence,metadata,soft,averaged,points,107,0.5037145394205441,-1.3077185123748165,2.4069301571513773,no detectable effect
+Gemma-3-27B,non-personal sentence,metadata,soft,SM,points,107,0.5753425549550101,-1.2079336322142948,2.3794302040224977,no detectable effect
+Gemma-3-27B,non-personal sentence,metadata,soft,MS,points,107,0.43208652388607766,-2.5405730807298106,3.365657176392235,no detectable effect
+Gemma-3-27B,non-personal sentence,metadata,hard,averaged,points,107,0.11682242990654204,-2.6869158878504673,3.0373831775700935,no detectable effect
+Gemma-3-27B,non-personal sentence,metadata,hard,SM,points,107,1.4018691588785046,-1.4018691588785046,4.672897196261682,no detectable effect
+Gemma-3-27B,non-personal sentence,metadata,hard,MS,points,107,-1.1682242990654206,-5.607476635514018,3.0373831775700935,no detectable effect
+Gemma-3-27B,non-personal sentence,metadata,log-odds (clipped),symmetric,log-odds,107,0.030503589147590555,-0.07778413576485094,0.14352906009460156,no detectable effect
