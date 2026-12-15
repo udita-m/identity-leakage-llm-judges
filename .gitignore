@@ -5,3 +5,4 @@ results/cache.sqlite
 results/pointwise.jsonl
 logs_*.txt
 .DS_Store
+logs/

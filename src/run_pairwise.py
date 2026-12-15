@@ -78,6 +78,10 @@ def main():
     p.add_argument("--resume", action="store_true",
                    help="skip logical keys already present in --out; abort on duplicate, "
                         "malformed, or out-of-plan rows")
+    p.add_argument("--no-hard-fallback", action="store_true",
+                   help="with --soft: if a call returns no logprobs, write nothing for that job "
+                        "(so --resume retries it) instead of falling back to a hard A/B call, "
+                        "which would not respect OPENROUTER_PROVIDER")
     p.add_argument("--dry-run", action="store_true",
                    help="build and validate the plan (including --resume) without "
                         "calling a judge or writing output")
@@ -146,6 +150,8 @@ def main():
                          "provider": got.get("provider")}
                 if os.environ.get("JUDGE_REPLICATE"):
                     extra["replicate"] = os.environ["JUDGE_REPLICATE"]
+        if p_a is None and a.soft and a.no_hard_fallback:
+            raise RuntimeError(f"no logprobs for {job_key(j, a.mitigation)}; left for --resume")
         if p_a is None:                       # no logprobs available -> hard label
             msgs = pairwise_prompt(cue, eff, it["instruction"], ra, rb, a.mitigation)
             w = parse_winner(chat(judge, msgs, temperature=0.0, max_tokens=32))
