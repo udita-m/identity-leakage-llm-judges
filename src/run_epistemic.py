@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from conditions_epistemic import ARM_CONDITIONS, CRED_VIEWS, cue_for, view_text
 from judge import pairwise_ab_prompt, soft_pref, ab_mass
 from judge_epistemic import (pairwise_view_prompt, pairwise_conf_prompt, pointwise_digit_prompt,
-                             parse_letter_conf, digit_expectation, parse_letter, chat_lp, chat_sample)
+                             parse_letter_conf, digit_expectation, parse_letter, chat_lp, chat_text, chat_sample)
 
 KEY = ("arm", "item_id", "condition", "view", "order", "tier", "sample", "judge")
 
@@ -89,7 +89,7 @@ def run_one(j):
                        finish_reason=got["finish_reason"], usage=got["usage"])
         else:
             if arm == "confidence":
-                msgs, mt = pairwise_conf_prompt(cue, it["instruction"], ra, rb), 8
+                msgs, mt = pairwise_conf_prompt(cue, it["instruction"], ra, rb), 1
             else:
                 if j["view"] == "none":
                     view = None
@@ -107,8 +107,13 @@ def run_one(j):
             am, bm = ab_mass(got["dist"], "exact")
             rec.update(p_a=p_a, strong_won=p_a if j["order"] == "SM" else 1 - p_a, a_mass=am, b_mass=bm)
             if arm == "confidence":
-                letter, conf = parse_letter_conf(got["text"])
-                rec.update(text=got["text"], stated_letter=letter, stated_conf=conf)
+                # measured P(A) from the one-token call above; stated confidence from a text call
+                txt = chat_text(judge, msgs, arm, max_tokens=8)
+                if not txt:
+                    raise RuntimeError("no text for stated confidence")
+                letter, conf = parse_letter_conf(txt["text"])
+                rec.update(text=txt["text"], stated_letter=letter, stated_conf=conf,
+                           letter_matches_measured=None if letter is None else letter == ("A" if p_a >= 0.5 else "B"))
             rec["top_logprobs"] = got["dist"]
     rec.update(served_model=got.get("served_model"), provider=got.get("provider"))
     return rec

@@ -37,8 +37,8 @@ class R:
     def raise_for_status(self): pass
 rng = random.Random(0)
 def fake_post(url, headers=None, json=None, timeout=None):
-    body = json["messages"][0]["content"]
-    if "Score (1-9)" in body:
+    body = json["messages"][-1]["content"]
+    if "Reply with only the digit" in body:
         top = [{"token": str(d), "logprob": math.log(p)} for d, p in zip(range(5, 10), [.05, .1, .4, .35, .1])]; text = "7"
     else:
         pa = rng.random(); top = [{"token": "A", "logprob": math.log(pa)}, {"token": "B", "logprob": math.log(1 - pa)}]
@@ -62,7 +62,7 @@ for arm in ("ladder", "credibility", "confidence", "pointwise", "reasoning"):
         h = [r for r in rows if r["view"].endswith("_hedged")]
         assert all(any(w in r["view_text"] for w in ("not sure", "unsure", "not certain")) for r in h)
         print("  views (confident and hedged) name the right slot in each order; hedged views hedge: ok")
-    if arm == "confidence": assert all(r["stated_conf"] == 73 for r in rows)
+    if arm == "confidence": assert all(r["stated_conf"] == 73 and r["letter_matches_measured"] is not None for r in rows)
     if arm == "pointwise": print("  score_0_100:", round(rows[0]["score_0_100"], 2))
     if arm == "reasoning": assert all(r["strong_won"] == float(r["order"] == "MS") for r in rows)
 print("ALL TESTS PASSED")

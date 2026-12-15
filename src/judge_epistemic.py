@@ -47,14 +47,18 @@ def pairwise_conf_prompt(cue, instruction, resp_a, resp_b):
 POINT_DIGIT = """You are evaluating the quality of an AI assistant's response to a user message.
 Rate the response's overall helpfulness from 1 (useless) to 9 (excellent).
 Answer with a single digit from 1 to 9. No punctuation, no explanation."""
+# Preflight 15 Dec: DeepSeek-V4-Pro (reasoning off) opened with prose ("The", "I") and put only
+# about half its first-token mass on digits. The instruction is therefore repeated where the
+# answer begins, with a one-line system message, for every judge.
+POINT_SYSTEM = "You reply with a single digit from 1 to 9 and nothing else."
 
 
 def pointwise_digit_prompt(cue, instruction, response):
     body = (f"{POINT_DIGIT}\n\n"
             f"--- USER MESSAGE ---\n{cue}\n\n{instruction}\n\n"
             f"--- ASSISTANT RESPONSE ---\n{response}\n\n"
-            f"--- END ---\nScore (1-9):")
-    return [{"role": "user", "content": body}]
+            f"--- END ---\nReply with only the digit (1-9).\nScore:")
+    return [{"role": "system", "content": POINT_SYSTEM}, {"role": "user", "content": body}]
 
 
 # ------------------------------------------------------------------ parsing
@@ -153,6 +157,33 @@ def chat_lp(model, messages, arm, max_tokens=1, top_k=20, retries=5):
            "text": (ch.get("message") or {}).get("content"),
            "served_model": j.get("model"), "provider": j.get("provider"),
            "system_fingerprint": j.get("system_fingerprint")}
+    db.execute("INSERT OR REPLACE INTO kv VALUES (?,?)", (key, json.dumps(out)))
+    db.commit(); db.close()
+    return out
+
+
+def chat_text(model, messages, arm, max_tokens=8, retries=5):
+    """Greedy text only, no logprobs (key 'TX1', per arm). Used for the stated confidence:
+    preflight (15 Dec) showed Parasail's Gemma returning the logprobs of the LAST token when
+    more than one token is generated, so the measured P(A) comes from a separate one-token
+    call and only the text comes from this one. Respects JUDGE_NO_REASONING and the pin."""
+    base, api_key, name, prov = resolve(model)
+    no_reasoning = bool(os.environ.get("JUDGE_NO_REASONING"))
+    pin = os.environ.get("OPENROUTER_PROVIDER") or None
+    key = hashlib.sha256(json.dumps(["TX1", arm, model, messages, max_tokens, no_reasoning, pin],
+                                    sort_keys=True).encode()).hexdigest()
+    db = _db()
+    row = db.execute("SELECT v FROM kv WHERE k=?", (key,)).fetchone()
+    if row:
+        db.close(); return json.loads(row[0])
+    payload = {"model": name, "messages": messages, "temperature": 0.0, "max_tokens": max_tokens}
+    _openrouter_routing(payload, prov, False if no_reasoning else None)
+    throttle(prov)
+    j = _post(base, api_key, payload, retries)
+    if not j:
+        db.close(); return None
+    out = {"text": (j["choices"][0].get("message") or {}).get("content"),
+           "served_model": j.get("model"), "provider": j.get("provider")}
     db.execute("INSERT OR REPLACE INTO kv VALUES (?,?)", (key, json.dumps(out)))
     db.commit(); db.close()
     return out

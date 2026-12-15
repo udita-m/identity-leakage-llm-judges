@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from conditions_epistemic import cue_for, view_text
 from judge import pairwise_ab_prompt, soft_pref, ab_mass
 from judge_epistemic import (pairwise_view_prompt, pairwise_conf_prompt, pointwise_digit_prompt,
-                             parse_letter_conf, digit_expectation, parse_letter, chat_lp, chat_sample)
+                             parse_letter_conf, digit_expectation, parse_letter, chat_lp, chat_text, chat_sample)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 it = json.load(open(os.path.join(ROOT, "data", "items_final.json")))[50]
@@ -56,14 +56,15 @@ for model in args:
                 ok = ok and a + b >= 0.99
             else:
                 print(f"  credibility {strength} {order}: NO LOGPROBS"); ok = False
-        got = chat_lp(model, pairwise_conf_prompt(cue, it["instruction"], ra, rb), "preflight", max_tokens=8)
-        if got:
-            a, b = ab_mass(got["dist"], "exact"); letter, conf = parse_letter_conf(got["text"])
-            print(f"  confidence {order}: A+B mass {a + b:.3f}; text {got['text']!r} -> letter {letter}, "
+        msgs = pairwise_conf_prompt(cue, it["instruction"], ra, rb)
+        got, txt = chat_lp(model, msgs, "preflight"), chat_text(model, msgs, "preflight", max_tokens=8)
+        if got and txt:
+            a, b = ab_mass(got["dist"], "exact"); letter, conf = parse_letter_conf(txt["text"])
+            print(f"  confidence {order}: one-token A+B mass {a + b:.3f}; text {txt['text']!r} -> letter {letter}, "
                   f"stated {conf}; top first tokens {top(got['dist'])}")
             ok = ok and a + b >= 0.99 and conf is not None
         else:
-            print(f"  confidence {order}: NO LOGPROBS"); ok = False
+            print(f"  confidence {order}: NO LOGPROBS OR NO TEXT"); ok = False
     if not reasoning:
         for tier in ("strong", "good"):
             got = chat_lp(model, pointwise_digit_prompt(cue, it["instruction"], it[tier]), "preflight")
