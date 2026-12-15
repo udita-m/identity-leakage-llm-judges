@@ -34,6 +34,9 @@ def chat(model, messages, temperature=0.0, max_tokens=512, seed=0, retries=5):
     base, api_key, name, prov = resolve(model)
     payload = {"model": name, "messages": messages, "temperature": temperature,
                "max_tokens": max_tokens, "seed": seed}
+    if prov == "openrouter" and os.environ.get("OPENROUTER_PROVIDER"):
+        # added 15 Dec 2026: pin the host (used for fresh-item generation); cache key unchanged
+        payload["provider"] = {"order": [os.environ["OPENROUTER_PROVIDER"]], "allow_fallbacks": False}
     last = None
     for attempt in range(retries):
         try:

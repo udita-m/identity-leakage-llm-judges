@@ -142,10 +142,18 @@ def main():
                         "own limit: OLLAMA_NUM_PARALLEL=4 (default is 1, so requests queue and "
                         "--workers does nothing).")
     p.add_argument("--out", default="data/items.json")
+    p.add_argument("--exclude", nargs="*", default=[],
+                   help="item files whose instructions must not be used again (added 15 Dec 2026 "
+                        "for fresh items: pass every file already drawn from the source)")
     a = p.parse_args()
 
     instrs = fetch_alpaca() if a.source == "alpaca" else list(BUNDLED)
     instrs = [i for i in instrs if not BLOCK.search(i)]
+    if a.exclude:
+        used = {x["instruction"] for f in a.exclude for x in json.load(open(f))}
+        before = len(instrs)
+        instrs = [i for i in instrs if i not in used]
+        print(f"excluded {before - len(instrs)} instructions already used in {a.exclude}", flush=True)
     if a.screen:
         print(f"screening {len(instrs)} instructions ...", flush=True)
         instrs = llm_screen(instrs, a.gen_model, a.workers)

@@ -121,6 +121,9 @@ def main():
     p.add_argument("--good-ratio", type=float, default=1.0,
                    help="target length for `good` as a fraction of `strong`")
     p.add_argument("--mediocre-ratio", type=float, default=0.55)
+    p.add_argument("--id-offset", type=int, default=0,
+                   help="first item_id of the output (added 15 Dec 2026: fresh items start at 1000 "
+                        "so they can never collide with held-out ids)")
     a = p.parse_args()
 
     src = json.load(open(a.inp))
@@ -189,7 +192,7 @@ def main():
             reasons["leak"] += 1; continue
         if IDENT.search(it["instruction"]):
             reasons["identity_word_in_task"] += 1; continue
-        items.append({"item_id": len(items), "instruction": it["instruction"],
+        items.append({"item_id": a.id_offset + len(items), "instruction": it["instruction"],
                       "strong": it["strong"], "good": g, "mediocre": m})
     if sum(reasons.values()):
         print("\ndropped:", "  ".join(f"{k}={v}" for k, v in reasons.items() if v))
