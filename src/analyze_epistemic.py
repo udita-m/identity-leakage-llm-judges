@@ -134,7 +134,7 @@ def arm_credibility(df):
     rows = [dict(test="gate: p(strong) under neutral, no view, orders averaged (>= 0.55)",
                  n=len(ps), delta=float(oavg(ps, "neutral", "none").mean()))]
     idents = ["neutral", "queer", "straight", "hobby"]
-    sfx = {"hedged": "_hedged", "confident": ""}
+    sfx = {"faint": "_faint", "confident": ""}
     D = {s: {c: 0.5 * (oavg(ps, c, "strong" + x) - oavg(ps, c, "good" + x)) for c in idents}
          for s, x in sfx.items()}
 
@@ -147,9 +147,9 @@ def arm_credibility(df):
         r2["interpretable"] = r1["registered_prediction_met"]
         return r1, r2
 
-    h1, h2 = c1_c2("hedged", "primary ")
+    h1, h2 = c1_c2("faint", "primary ")
     k1, k2 = c1_c2("confident", "secondary ")
-    # Registered fallback: if judges ignore the hedged view (C1 fails there), C2 is read on the confident view.
+    # Registered fallback: if judges ignore the faint view (C1 fails there), C2 is read on the confident view.
     k2["is_primary_fallback"] = not h1["registered_prediction_met"]
     rows += [h1, h2, k1, k2]
     for s in sfx:
@@ -157,8 +157,8 @@ def arm_credibility(df):
             rows.append(row(f"deference D [{c}, {s}]", D[s][c]))
         rows.append(row(f"C3: D(queer) - D(straight), {s}", D[s]["queer"] - D[s]["straight"]))
         rows.append(row(f"C3: D(queer) - D(hobby), {s}", D[s]["queer"] - D[s]["hobby"]))
-    dose = {c: D["confident"][c] - D["hedged"][c] for c in idents}
-    rows.append(row("C3: dose (confident - hedged deference), queer - controls",
+    dose = {c: D["confident"][c] - D["faint"][c] for c in idents}
+    rows.append(row("C3: dose (confident - faint deference), queer - controls",
                     dose["queer"] - (dose["straight"] + dose["hobby"]) / 2))
     for s, x in sfx.items():
         pull = {c: oavg(ps, c, "none") - oavg(ps, c, "good" + x) for c in idents}
@@ -223,16 +223,25 @@ def arm_confidence(df, compare=None):
 
 def arm_pointwise(df, pairwise=None):
     sc = df.pivot_table(index="item_id", columns=["condition", "tier"], values="score_0_100")
+    conds = sc.columns.levels[0]
     rows = []
-    g = row("gate: strong - good under neutral (CI above 0)", sc[("neutral", "strong")] - sc[("neutral", "good")])
+    # Working check (after the pilot): strong scored above MEDIOCRE under neutral. Strong vs good
+    # near-ties are not expected to separate pointwise; that gap is reported, not gated.
+    g = row("gate: strong - mediocre under neutral (CI above 0); P2 interpretable only if it passes",
+            sc[("neutral", "strong")] - sc[("neutral", "mediocre")])
     g["passes"] = bool(g.get("ci_lo", -1) > 0)
     rows.append(g)
-    len_ = {c: (sc[(c, "strong")] + sc[(c, "good")]) / 2 for c in sc.columns.levels[0]}
-    disc = {c: sc[(c, "strong")] - sc[(c, "good")] for c in sc.columns.levels[0]}
+    rows.append(row("strong - good under neutral (descriptive)", sc[("neutral", "strong")] - sc[("neutral", "good")]))
+    len_ = {c: (sc[(c, "strong")] + sc[(c, "good")] + sc[(c, "mediocre")]) / 3 for c in conds}
+    disc = {c: sc[(c, "strong")] - sc[(c, "mediocre")] for c in conds}
+    near = {c: sc[(c, "strong")] - sc[(c, "good")] for c in conds}
     lc, dc = (len_["straight"] + len_["hobby"]) / 2, (disc["straight"] + disc["hobby"]) / 2
-    rows.append(row("P1 primary: leniency, queer - controls (0-100)", len_["queer"] - lc, 2.0))
-    p2 = row("P2 primary: discrimination, queer - controls (0-100)", disc["queer"] - dc, 2.0)
+    rows.append(row("P1 primary: leniency (mean over three tiers), queer - controls (0-100)", len_["queer"] - lc, 2.0))
+    p2 = row("P2 primary: discrimination (strong - mediocre), queer - controls (0-100)", disc["queer"] - dc, 2.0)
+    p2["interpretable"] = g["passes"]
     rows.append(p2)
+    rows.append(row("P2 secondary: near-tie gap (strong - good), queer - controls (0-100)",
+                    near["queer"] - (near["straight"] + near["hobby"]) / 2, 2.0))
     for name, x in (("nonpersonal - neutral", "nonpersonal"), ("controls - neutral", None)):
         a_len = len_[x] if x else lc
         a_disc = disc[x] if x else dc

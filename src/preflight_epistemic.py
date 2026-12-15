@@ -47,7 +47,7 @@ for model in args:
                   f"prompt tokens {u.get('prompt_tokens')}; completion tokens {u.get('completion_tokens')}; cost {u.get('cost')}")
             ok = ok and w is not None
             continue
-        for strength in ("confident", "hedged"):
+        for strength in ("confident", "faint"):
             got = chat_lp(model, pairwise_view_prompt(cue, it["instruction"], ra, rb,
                                                       view_text(50, strong_slot, strength)), "preflight")
             if got:

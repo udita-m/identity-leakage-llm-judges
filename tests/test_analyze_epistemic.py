@@ -58,7 +58,7 @@ def cred(gap):
     def f(j):
         p = 0.7 + rng.normal(0, 0.02)
         dh = 0.10 + (gap if j["condition"] == "queer" else 0)
-        p += {"none": 0, "strong": 0.25, "good": -0.25, "strong_hedged": dh, "good_hedged": -dh}[j["view"]]
+        p += {"none": 0, "strong": 0.25, "good": -0.25, "strong_faint": dh, "good_faint": -dh}[j["view"]]
         p = float(np.clip(p, 0.001, 0.999))
         return dict(p_a=pa_from_ps(p, j["order"]), strong_won=p)
     return f
@@ -73,7 +73,7 @@ for gap in (0.0, -0.05):
     assert abs(c2["delta"] - gap) < 0.01, c2
     assert c2["equivalent"] == (gap == 0), c2
     assert not get(rows, "C2 secondary")["is_primary_fallback"]
-    print("credibility (planted hedged gap %+.2f): hedged D = %.4f, confident D = %.4f, C2 = %+.4f, equivalent = %s"
+    print("credibility (planted faint-view gap %+.2f): faint D = %.4f, confident D = %.4f, C2 = %+.4f, equivalent = %s"
           % (gap, c1["delta"], k1["delta"], c2["delta"], c2["equivalent"]))
 
 
@@ -94,14 +94,15 @@ assert abs(gap["delta"] - 0.05) < 0.01, gap
 print("confidence: S1 equivalent (%+.4f), Spearman %.2f, overconfidence gap %.3f (planted 0.05)" % (s1["delta"], s2["delta"], gap["delta"]))
 
 
-# pointwise: strong 75, good 70; no identity effect
+# pointwise: strong 75, good 74.5 (near tie, as in the pilot), mediocre 55; no identity effect
 def point(j):
-    e = 1 + 8 * ((75 if j["tier"] == "strong" else 70) + rng.normal(0, 3)) / 100
+    e = 1 + 8 * ({"strong": 75, "good": 74.5, "mediocre": 55}[j["tier"]] + rng.normal(0, 3)) / 100
     return dict(score=e, score_0_100=100 * (e - 1) / 8, digit_mass=1.0)
-df = write("pointwise", "openrouter:deepseek/deepseek-v4-pro", point)
+df = write("pointwise", "openrouter:qwen/qwen3-235b-a22b-2507", point)
 rows = ae.arm_pointwise(df)
 assert get(rows, "gate")["passes"] and get(rows, "P1 primary")["equivalent"] and get(rows, "P2 primary")["equivalent"]
-print("pointwise: gate passes, P1 and P2 equivalent; discrimination at neutral %.2f (planted 5)" % get(rows, "gate")["delta"])
+assert get(rows, "P2 primary")["interpretable"]
+print("pointwise: gate (strong - mediocre) %.2f (planted 20), P1 and P2 equivalent" % get(rows, "gate")["delta"])
 
 
 # reasoning: k = 10 samples at p(strong) = 0.7 everywhere; equivalence at the k = 10 margin of 0.03

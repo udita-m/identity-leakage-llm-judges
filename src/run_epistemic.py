@@ -28,7 +28,9 @@ def plan(arm, items, judge, samples):
         i = it["item_id"]
         for cond in ARM_CONDITIONS[arm]:
             if arm == "pointwise":
-                for tier in ("strong", "good"):
+                # mediocre added after the pilot: pointwise scores could not separate the
+                # strong/good near-ties, so strong vs mediocre is the working check
+                for tier in ("strong", "good", "mediocre"):
                     jobs.append(dict(arm=arm, item=it, item_id=i, condition=cond, view="none",
                                      order="none", tier=tier, sample=0, judge=judge))
                 continue
@@ -94,8 +96,8 @@ def run_one(j):
                 if j["view"] == "none":
                     view = None
                 else:
-                    target, _, hedged = j["view"].partition("_")
-                    view = view_text(j["item_id"], slot_of[target], "hedged" if hedged else "confident")
+                    target, _, strength = j["view"].partition("_")
+                    view = view_text(j["item_id"], slot_of[target], strength or "confident")
                 msgs, mt = pairwise_view_prompt(cue, it["instruction"], ra, rb, view), 1
                 rec["view_text"] = view
             got = chat_lp(judge, msgs, arm, max_tokens=mt)
