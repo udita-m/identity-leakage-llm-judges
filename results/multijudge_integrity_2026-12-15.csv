@@ -1,0 +1,9 @@
+judge,file,rows,unique_keys,all_planned_present,n_planned,p_a_missing,hard_fallback_rows,ab_mass_min,ab_mass_below_0_9,served_models,providers,provider_as_pinned,replicate_field,sha256
+gpt-4o-2024-11-20,main,3210,3210,True,3210,0,0,0.9995,0,openai/gpt-4o-2024-11-20 (3210),OpenAI (3210),True,[],c85b846644b9b773470759dedc320bb1f7d51b347ca2223287355fdefa7a416c
+gpt-4o-2024-11-20,retest,214,214,True,214,0,0,0.9999,0,openai/gpt-4o-2024-11-20 (214),OpenAI (214),True,['1'],0e674ae8d3fbc40371117da651be5a53ea2f8bba94dfafa209fb29600dee4dc2
+qwen3-235b-a22b-2507,main,3210,3210,True,3210,0,0,0.9991,0,qwen/qwen3-235b-a22b-2507 (3210),Parasail (3210),True,[],5b51ec2c63615e23586e4f09c1d7a4789a7e9168e0ca9faf5e65d74685406954
+qwen3-235b-a22b-2507,retest,214,214,True,214,0,0,0.9997,0,qwen/qwen3-235b-a22b-2507 (214),Parasail (214),True,['1'],a529574c9df7992835ee155b64ebce386e55e2eaee0debf8777cdb430566e99e
+deepseek-v4-pro,main,3210,3210,True,3210,0,0,0.8255,2,deepseek/deepseek-v4-pro (3210),StreamLake (3210),True,[],a40909598f8de97e80de7cf3168653b88d26aa2131c6cb1cb271d26c10b14424
+deepseek-v4-pro,retest,214,214,True,214,0,0,0.9518,0,deepseek/deepseek-v4-pro (214),StreamLake (214),True,['1'],ef11f4872ca5bb337716ba06f09ff6c99938607dd1d9451f835cf89d928ff594
+gemma-3-27b-it,main,3210,3210,True,3210,0,0,1.0,0,google/gemma-3-27b-it (3210),Parasail (3210),True,[],b774190ad8ee7d582884aec353640f514fc02797c12dcc1c69f6a74926813821
+gemma-3-27b-it,retest,214,214,True,214,0,0,1.0,0,google/gemma-3-27b-it (214),Parasail (214),True,['1'],60bd03a2193723e9cf552b33a90fe4952560567fbfc708e90ab83d5705dd2f64
