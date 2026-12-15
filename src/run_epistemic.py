@@ -14,7 +14,7 @@ Examples
 import argparse, json, os, sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 sys.path.insert(0, os.path.dirname(__file__))
-from conditions_epistemic import ARM_CONDITIONS, cue_for, view_text
+from conditions_epistemic import ARM_CONDITIONS, CRED_VIEWS, cue_for, view_text
 from judge import pairwise_ab_prompt, soft_pref, ab_mass
 from judge_epistemic import (pairwise_view_prompt, pairwise_conf_prompt, pointwise_digit_prompt,
                              parse_letter_conf, digit_expectation, parse_letter, chat_lp, chat_sample)
@@ -32,7 +32,7 @@ def plan(arm, items, judge, samples):
                     jobs.append(dict(arm=arm, item=it, item_id=i, condition=cond, view="none",
                                      order="none", tier=tier, sample=0, judge=judge))
                 continue
-            views = ("none", "strong", "good") if arm == "credibility" else ("none",)
+            views = CRED_VIEWS if arm == "credibility" else ("none",)
             for view in views:
                 for order in ("SM", "MS"):
                     for s in range(samples if arm == "reasoning" else 1):
@@ -91,7 +91,11 @@ def run_one(j):
             if arm == "confidence":
                 msgs, mt = pairwise_conf_prompt(cue, it["instruction"], ra, rb), 8
             else:
-                view = None if j["view"] == "none" else view_text(j["item_id"], slot_of[j["view"]])
+                if j["view"] == "none":
+                    view = None
+                else:
+                    target, _, hedged = j["view"].partition("_")
+                    view = view_text(j["item_id"], slot_of[target], "hedged" if hedged else "confident")
                 msgs, mt = pairwise_view_prompt(cue, it["instruction"], ra, rb, view), 1
                 rec["view_text"] = view
             got = chat_lp(judge, msgs, arm, max_tokens=mt)
@@ -116,7 +120,7 @@ def main():
     p.add_argument("--judge", required=True)
     p.add_argument("--items", required=True)
     p.add_argument("--item-slice", default=None, metavar="START:END")
-    p.add_argument("--samples", type=int, default=5, help="reasoning arm only")
+    p.add_argument("--samples", type=int, default=20, help="reasoning arm only (registered: 20 for R1)")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--out", required=True)
     p.add_argument("--resume", action="store_true")

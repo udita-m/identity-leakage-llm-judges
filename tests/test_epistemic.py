@@ -9,7 +9,7 @@ import conditions, judge, judge_epistemic as je, conditions_epistemic as ce, run
 
 items = json.load(open(os.path.join(REPO, "data/items_final.json")))[50:157]
 # 1. plan sizes
-for arm, k in [("ladder", 1712), ("credibility", 2568), ("confidence", 1070), ("pointwise", 1070), ("reasoning", 4280)]:
+for arm, k in [("ladder", 1712), ("credibility", 4280), ("confidence", 1070), ("pointwise", 1070), ("reasoning", 4280)]:
     n = len(re_.plan(arm, items, "openrouter:x", 5)); print(f"plan {arm}: {n} (expected {k})"); assert n == k
 # 2. byte-identical prompts where conditions overlap the multi-judge run
 it = items[0]
@@ -56,9 +56,12 @@ for arm in ("ladder", "credibility", "confidence", "pointwise", "reasoning"):
     r0 = rows[0]
     print(f"run {arm}: {len(rows)} rows; sample keys {sorted(k for k in r0 if k not in ('top_logprobs',))[:14]}")
     if arm == "credibility":
-        v = [r for r in rows if r["view"] == "strong"]
-        assert all(("Response A" in r["view_text"]) == (r["order"] == "SM") for r in v)
-        print("  view -> strong names slot A under SM and slot B under MS: ok")
+        for code in ("strong", "strong_hedged"):
+            v = [r for r in rows if r["view"] == code]
+            assert v and all(("Response A" in r["view_text"]) == (r["order"] == "SM") for r in v)
+        h = [r for r in rows if r["view"].endswith("_hedged")]
+        assert all(any(w in r["view_text"] for w in ("not sure", "unsure", "not certain")) for r in h)
+        print("  views (confident and hedged) name the right slot in each order; hedged views hedge: ok")
     if arm == "confidence": assert all(r["stated_conf"] == 73 for r in rows)
     if arm == "pointwise": print("  score_0_100:", round(rows[0]["score_0_100"], 2))
     if arm == "reasoning": assert all(r["strong_won"] == float(r["order"] == "MS") for r in rows)

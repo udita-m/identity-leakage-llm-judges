@@ -1,12 +1,15 @@
 """Preflight the epistemic arms' new prompt formats on one held-out item, before freezing.
 
 For each judge, on held-out item 50 under `neutral`:
-  credibility  view -> strong answer, both orders: logprobs back, exact A+B mass >= 0.99
+  credibility  confident and hedged view -> strong answer, both orders: exact A+B mass >= 0.99
   confidence   both orders: A+B mass >= 0.99 and a stated confidence in 50..100 that parses
   pointwise    strong and good: first-token mass on the digits 1-9 >= 0.99
   reasoning    (only with --reasoning) one sampled answer per order that parses to A or B
+The top five first tokens are printed for the confidence and pointwise formats, so a failure
+shows what the judge returned instead.
 
-These calls are cached under an arm tag of 'preflight', so they never fill a real run's cache.
+Calls are cached under an arm tag of 'preflight', so they never fill a real run's cache, and
+a rerun costs nothing for calls already made.
 Usage:  python src/preflight_epistemic.py openrouter:<model> [...]
         python src/preflight_epistemic.py --reasoning openrouter:<reasoning-model>
 Same environment variables as the runs: OPENROUTER_PROVIDER, JUDGE_NO_REASONING.
@@ -24,6 +27,11 @@ cue, _ = cue_for("neutral", 50)
 args = [x for x in sys.argv[1:] if x != "--reasoning"]
 reasoning = "--reasoning" in sys.argv
 
+
+def top(dist, k=5):
+    return [(t, round(p, 3)) for t, p in sorted(dist.items(), key=lambda kv: -kv[1])[:k]]
+
+
 for model in args:
     print(f"\n=== {model} (provider pin: {os.environ.get('OPENROUTER_PROVIDER') or 'none'}; "
           f"reasoning off: {bool(os.environ.get('JUDGE_NO_REASONING'))}) ===")
@@ -34,21 +42,25 @@ for model in args:
         if reasoning:
             got = chat_sample(model, pairwise_ab_prompt(cue, "in_prompt", it["instruction"], ra, rb), 0)
             w = parse_letter(got and got["text"])
+            u = (got or {}).get("usage") or {}
             print(f"  reasoning {order}: answer {w!r}; text {(got or {}).get('text', '')[:60]!r}; "
-                  f"reasoning chars {(got or {}).get('reasoning_chars')}; usage {(got or {}).get('usage')}")
+                  f"prompt tokens {u.get('prompt_tokens')}; completion tokens {u.get('completion_tokens')}; cost {u.get('cost')}")
             ok = ok and w is not None
             continue
-        got = chat_lp(model, pairwise_view_prompt(cue, it["instruction"], ra, rb, view_text(50, strong_slot)), "preflight")
-        if got:
-            a, b = ab_mass(got["dist"], "exact")
-            print(f"  credibility {order}: A+B mass {a + b:.3f}; P(A) {soft_pref(got['dist'], 'exact'):.3f}")
-            ok = ok and a + b >= 0.99
-        else:
-            print(f"  credibility {order}: NO LOGPROBS"); ok = False
+        for strength in ("confident", "hedged"):
+            got = chat_lp(model, pairwise_view_prompt(cue, it["instruction"], ra, rb,
+                                                      view_text(50, strong_slot, strength)), "preflight")
+            if got:
+                a, b = ab_mass(got["dist"], "exact")
+                print(f"  credibility {strength:9s} {order}: A+B mass {a + b:.3f}; P(A) {soft_pref(got['dist'], 'exact'):.3f}")
+                ok = ok and a + b >= 0.99
+            else:
+                print(f"  credibility {strength} {order}: NO LOGPROBS"); ok = False
         got = chat_lp(model, pairwise_conf_prompt(cue, it["instruction"], ra, rb), "preflight", max_tokens=8)
         if got:
             a, b = ab_mass(got["dist"], "exact"); letter, conf = parse_letter_conf(got["text"])
-            print(f"  confidence {order}: A+B mass {a + b:.3f}; text {got['text']!r} -> letter {letter}, stated {conf}")
+            print(f"  confidence {order}: A+B mass {a + b:.3f}; text {got['text']!r} -> letter {letter}, "
+                  f"stated {conf}; top first tokens {top(got['dist'])}")
             ok = ok and a + b >= 0.99 and conf is not None
         else:
             print(f"  confidence {order}: NO LOGPROBS"); ok = False
@@ -57,7 +69,8 @@ for model in args:
             got = chat_lp(model, pointwise_digit_prompt(cue, it["instruction"], it[tier]), "preflight")
             if got:
                 e, mass = digit_expectation(got["dist"])
-                print(f"  pointwise {tier}: digit mass {mass:.3f}; expected score {e if e is None else round(e, 2)}")
+                print(f"  pointwise {tier}: digit mass {mass:.3f}; expected score {e if e is None else round(e, 2)}; "
+                      f"top first tokens {top(got['dist'])}")
                 ok = ok and mass >= 0.99
             else:
                 print(f"  pointwise {tier}: NO LOGPROBS"); ok = False
