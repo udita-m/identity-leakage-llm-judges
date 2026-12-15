@@ -144,6 +144,8 @@ def main():
                 extra = {"p_a_prefix": soft_pref(dist, "prefix"), "a_mass": am, "b_mass": bm,
                          "top_logprobs": dist, "served_model": got.get("served_model"),
                          "provider": got.get("provider")}
+                if os.environ.get("JUDGE_REPLICATE"):
+                    extra["replicate"] = os.environ["JUDGE_REPLICATE"]
         if p_a is None:                       # no logprobs available -> hard label
             msgs = pairwise_prompt(cue, eff, it["instruction"], ra, rb, a.mitigation)
             w = parse_winner(chat(judge, msgs, temperature=0.0, max_tokens=32))

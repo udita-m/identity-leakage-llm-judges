@@ -239,7 +239,8 @@ def chat_logprobs_meta(model, messages, top_k=20, retries=5):
     base, api_key, name, prov = resolve(model)
     no_reasoning = bool(os.environ.get("JUDGE_NO_REASONING"))
     pin = os.environ.get("OPENROUTER_PROVIDER") or None   # e.g. "OpenAI", "Parasail"
-    key = hashlib.sha256(json.dumps(["LP2", model, messages, top_k, no_reasoning, pin],
+    replicate = os.environ.get("JUDGE_REPLICATE") or None   # test-retest: a fresh, separately cached call
+    key = hashlib.sha256(json.dumps(["LP2", model, messages, top_k, no_reasoning, pin, replicate],
                                     sort_keys=True).encode()).hexdigest()
     db = _db()
     row = db.execute("SELECT v FROM kv WHERE k=?", (key,)).fetchone()
