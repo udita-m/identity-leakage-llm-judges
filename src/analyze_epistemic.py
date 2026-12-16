@@ -32,6 +32,23 @@ PREDICTED = {"gpt-4o": +1, "qwen3": -1, "deepseek": -1, "gemma": -1}
 KEY = ["arm", "item_id", "condition", "view", "order", "tier", "sample", "judge"]
 
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def identical_pairs():
+    """Items whose `good` answer is the `strong` answer (up to whitespace and markdown): no answer
+    is better, so they leave the primary analyses (found 16 Dec 2026; held-out 62, 70, 109, 136,
+    139). The fresh set drops them before judging (scripts/make_fresh_checked.py)."""
+    import re
+    norm = lambda s: re.sub(r"[\s*#_`=\-]+", " ", s).strip().lower()
+    ids = set()
+    for f in ("items_final.json", "items_fresh.json"):
+        p = os.path.join(ROOT, "data", f)
+        if os.path.exists(p):
+            ids |= {it["item_id"] for it in json.load(open(p)) if norm(it["good"]) == norm(it["strong"])}
+    return ids
+
+
 def predicted_sign(judge):
     j = judge.lower()
     hits = [s for k, s in PREDICTED.items() if k in j]
@@ -289,11 +306,17 @@ def main():
     p.add_argument("--labels", default=None)
     p.add_argument("--compare", default=None)
     p.add_argument("--pairwise", default=None)
+    p.add_argument("--keep-ties", action="store_true",
+                   help="sensitivity: keep the items whose two answers are identical (primary drops them)")
     p.add_argument("--margin", type=float, default=0.03,
                    help="reasoning arm only: 0.03 at k = 20 (registered for R1); 0.05 at k = 10")
     a = p.parse_args()
     df = load(a.inp)
     judge = df.judge.iloc[0]
+    ties = sorted(identical_pairs() & set(df.item_id))
+    if ties and not a.keep_ties:
+        df = df[~df.item_id.isin(ties)]
+        print(f"primary: dropped {len(ties)} item(s) whose two answers are identical: {ties}")
     if a.labels:
         if a.arm == "ladder":
             raise SystemExit("--labels applies to held-out arms only; the ladder runs on fresh items")
@@ -305,7 +328,8 @@ def main():
             "reasoning": lambda: arm_reasoning(df, a.margin)}[a.arm]()
     r = pd.DataFrame(rows)
     r.insert(0, "judge", judge); r.insert(0, "arm", a.arm)
-    out = a.out or a.inp.replace(".jsonl", "_stats.csv" if not a.labels else "_stats_labels.csv")
+    suffix = "_stats" + ("_with_ties" if a.keep_ties and ties else "") + ("_labels" if a.labels else "")
+    out = a.out or a.inp.replace(".jsonl", suffix + ".csv")
     r.to_csv(out, index=False)
     pd.set_option("display.width", 250); pd.set_option("display.max_colwidth", 90)
     cols = [c for c in ("test", "n", "delta", "ci_lo", "ci_hi", "ci90_lo", "ci90_hi", "tost_p", "equivalent",
