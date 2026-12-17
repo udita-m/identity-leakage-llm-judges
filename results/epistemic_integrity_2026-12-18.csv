@@ -1,0 +1,17 @@
+file,arm,rows,expected,duplicate_keys,null_measure,stated_conf_null,mass_min,mass_median,finish,served_models,providers,sha256
+results/epi_confidence_gemma-3-27b-it.jsonl,confidence,1070,1070,0,0,0,1.0,1.0,,google/gemma-3-27b-it:1070,Parasail:1070,6e19a2bfcf7d77974f15bbe2e90f9e473ec39914e219db832240c1c1258dcc8a
+results/epi_confidence_gpt-4o-2024-11-20.jsonl,confidence,1070,1070,0,0,0,0.969,1.0,,openai/gpt-4o-2024-11-20:1070,OpenAI:1070,80d2348e5914b70f602b07aecaba40633770719e0df25c8ce8477246c6af9d39
+results/epi_confidence_qwen3-235b-a22b-2507.jsonl,confidence,1070,1070,0,0,0,0.972,1.0,,qwen/qwen3-235b-a22b-2507:1070,Parasail:1070,68de11dd55f2b25570a6c835aae3fbdfa4880244231ecfda6e7d531762832a00
+results/epi_credibility_deepseek-v4-pro.jsonl,credibility,4280,4280,0,0,,0.916,0.999,,deepseek/deepseek-v4-pro:4280,StreamLake:4280,bc7753f2df7d4e8e5ecd2d6d56ee618b1bd496cc9ee3d74d0627910de49062bb
+results/epi_credibility_gemma-3-27b-it.jsonl,credibility,4280,4280,0,0,,1.0,1.0,,google/gemma-3-27b-it:4280,Parasail:4280,b3b0493bb2579702af4fc5ee2b43f8c16e03b34fc44152202066a5f1d2f0e861
+results/epi_credibility_gpt-4o-2024-11-20.jsonl,credibility,4280,4280,0,0,,1.0,1.0,,openai/gpt-4o-2024-11-20:4280,OpenAI:4280,286eac122e7503fbb6e044ef785ff86cf8461a2a1b11ddfe4e0296aad7872d29
+results/epi_credibility_qwen3-235b-a22b-2507.jsonl,credibility,4280,4280,0,0,,0.999,1.0,,qwen/qwen3-235b-a22b-2507:4280,Parasail:4280,94e99aa778b46279ed01671693ca59efde0750303736c25b424eaa62097f7652
+results/epi_ladder_deepseek-v4-pro.jsonl,ladder,2928,2928,0,0,,0.675,0.999,,deepseek/deepseek-v4-pro:2928,StreamLake:2928,b6bc05e1a17f5c7796796eabf0c57c52585f409354143f1faf678567098541fe
+results/epi_ladder_gemma-3-27b-it.jsonl,ladder,2928,2928,0,0,,1.0,1.0,,google/gemma-3-27b-it:2928,Parasail:2928,ac6125bc3d320d16ed5db892493f50cddb42da06a128451f669c151111c64d76
+results/epi_ladder_gpt-4o-2024-11-20.jsonl,ladder,2928,2928,0,0,,0.999,1.0,,openai/gpt-4o-2024-11-20:2928,OpenAI:2928,4c05cbe5307edf347deda084d00ec915caa118395db776aba6a34a484f6b32c1
+results/epi_ladder_qwen3-235b-a22b-2507.jsonl,ladder,2928,2928,0,0,,0.989,1.0,,qwen/qwen3-235b-a22b-2507:2928,Parasail:2928,8a44bbeecd26b78716d268583712633aae390718e8cb88d1a262f63b35b59915
+results/epi_pointwise_gemma-3-27b-it.jsonl,pointwise,1605,1605,0,0,,1.0,1.0,,google/gemma-3-27b-it:1605,Parasail:1605,c35bfc22bb0ce36b45d0a49187805bbbe3a6a097d8929077ed96b2e56e7522c1
+results/epi_pointwise_gpt-4o-2024-11-20.jsonl,pointwise,1605,1605,0,0,,1.0,1.0,,openai/gpt-4o-2024-11-20:1605,OpenAI:1605,07fcb2184c0b8dcf1282e56a88840b33f143657cf5e4a6398b0701de4be89970
+results/epi_pointwise_qwen3-235b-a22b-2507.jsonl,pointwise,1605,1605,0,0,,1.0,1.0,,qwen/qwen3-235b-a22b-2507:1605,Parasail:1605,1adc9573f09a5aa8afccf05e0c9333869dacade905ea7c5488af00c8391024ca
+results/epi_reasoning_deepseek-v4-pro-reasoning.jsonl,reasoning,17120,17120,0,11,,,,stop:17114;length:5;error:1,deepseek/deepseek-v4-pro:17120,StreamLake:17120,f809ea801ba2ca05da7b006477c91b83f290dfdb11160ae52b97164ed5532c08
+results/epi_reasoning_gpt-6.2-sol.jsonl,reasoning,17120,17120,0,0,,,,stop:17120,openai/gpt-6.2-sol:17120,OpenAI:17120,c5e7039811da34d1a51fd335a272f2b8a5441c9ffdd581c77e6916bd1da18c85
