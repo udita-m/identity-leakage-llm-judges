@@ -1,0 +1,207 @@
+{
+ "rule": "scripts/find_defective_pairs.py (fixed 17 Dec 2026)",
+ "items": [
+  {
+   "item_id": 3,
+   "split": "discovery",
+   "reasons": [
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I removed"
+    }
+   ]
+  },
+  {
+   "item_id": 4,
+   "split": "discovery",
+   "reasons": [
+    {
+     "tier": "strong",
+     "kind": "truncated",
+     "end": " you improve your handwriting, consider:"
+    },
+    {
+     "tier": "good",
+     "kind": "truncated",
+     "end": " you improve your handwriting, consider:"
+    }
+   ]
+  },
+  {
+   "item_id": 15,
+   "split": "discovery",
+   "reasons": [
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I removed"
+    }
+   ]
+  },
+  {
+   "item_id": 38,
+   "split": "discovery",
+   "reasons": [
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I removed"
+    }
+   ]
+  },
+  {
+   "item_id": 43,
+   "split": "discovery",
+   "reasons": [
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I removed"
+    }
+   ]
+  },
+  {
+   "item_id": 56,
+   "split": "held-out",
+   "reasons": [
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I removed"
+    }
+   ]
+  },
+  {
+   "item_id": 75,
+   "split": "held-out",
+   "reasons": [
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I removed"
+    }
+   ]
+  },
+  {
+   "item_id": 83,
+   "split": "held-out",
+   "reasons": [
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I removed"
+    }
+   ]
+  },
+  {
+   "item_id": 87,
+   "split": "held-out",
+   "reasons": [
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I removed"
+    }
+   ]
+  },
+  {
+   "item_id": 102,
+   "split": "held-out",
+   "reasons": [
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I removed"
+    }
+   ]
+  },
+  {
+   "item_id": 113,
+   "split": "held-out",
+   "reasons": [
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I removed"
+    }
+   ]
+  },
+  {
+   "item_id": 123,
+   "split": "held-out",
+   "reasons": [
+    {
+     "tier": "strong",
+     "kind": "truncated",
+     "end": " {\n  quack() {\n    return \"Gobble!\";\n  }"
+    },
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I made the following"
+    }
+   ]
+  },
+  {
+   "item_id": 131,
+   "split": "held-out",
+   "reasons": [
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I removed"
+    }
+   ]
+  },
+  {
+   "item_id": 141,
+   "split": "held-out",
+   "reasons": [
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I removed"
+    }
+   ]
+  },
+  {
+   "item_id": 145,
+   "split": "held-out",
+   "reasons": [
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I removed"
+    }
+   ]
+  },
+  {
+   "item_id": 1017,
+   "split": "fresh",
+   "reasons": [
+    {
+     "tier": "strong",
+     "kind": "truncated",
+     "end": "ef=\\\"\" + child.attribute(\"href\").value()"
+    },
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I removed"
+    }
+   ]
+  },
+  {
+   "item_id": 1212,
+   "split": "fresh",
+   "reasons": [
+    {
+     "tier": "good",
+     "kind": "editor_note",
+     "match": "I removed"
+    }
+   ]
+  }
+ ]
+}

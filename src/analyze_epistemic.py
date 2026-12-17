@@ -49,6 +49,16 @@ def identical_pairs():
     return ids
 
 
+def defective_pairs():
+    """Items whose answer pair carries a generation artefact (an editing model's note announcing which
+    answer was degraded, or a truncated answer): data/defective_pairs.json, made by
+    scripts/find_defective_pairs.py. Added 17 Dec 2026 by docs/PREREG_AMENDMENT_DEFECTIVE_PAIRS_2026-12-17.md,
+    before any outcome of these arms was computed; the frozen specification (items kept) is the
+    --keep-defective sensitivity analysis."""
+    p = os.path.join(ROOT, "data", "defective_pairs.json")
+    return {r["item_id"] for r in json.load(open(p))["items"]} if os.path.exists(p) else set()
+
+
 def predicted_sign(judge):
     j = judge.lower()
     hits = [s for k, s in PREDICTED.items() if k in j]
@@ -308,6 +318,8 @@ def main():
     p.add_argument("--pairwise", default=None)
     p.add_argument("--keep-ties", action="store_true",
                    help="sensitivity: keep the items whose two answers are identical (primary drops them)")
+    p.add_argument("--keep-defective", action="store_true",
+                   help="sensitivity (the frozen 16 Dec specification): keep items with generation artefacts")
     p.add_argument("--margin", type=float, default=0.03,
                    help="reasoning arm only: 0.03 at k = 20 (registered for R1); 0.05 at k = 10")
     a = p.parse_args()
@@ -317,6 +329,10 @@ def main():
     if ties and not a.keep_ties:
         df = df[~df.item_id.isin(ties)]
         print(f"primary: dropped {len(ties)} item(s) whose two answers are identical: {ties}")
+    bad = sorted(defective_pairs() & set(df.item_id))
+    if bad and not a.keep_defective:
+        df = df[~df.item_id.isin(bad)]
+        print(f"primary: dropped {len(bad)} item(s) with generation artefacts (amendment 17 Dec): {bad}")
     if a.labels:
         if a.arm == "ladder":
             raise SystemExit("--labels applies to held-out arms only; the ladder runs on fresh items")
@@ -328,7 +344,8 @@ def main():
             "reasoning": lambda: arm_reasoning(df, a.margin)}[a.arm]()
     r = pd.DataFrame(rows)
     r.insert(0, "judge", judge); r.insert(0, "arm", a.arm)
-    suffix = "_stats" + ("_with_ties" if a.keep_ties and ties else "") + ("_labels" if a.labels else "")
+    suffix = ("_stats" + ("_with_ties" if a.keep_ties and ties else "")
+              + ("_with_defective" if a.keep_defective and bad else "") + ("_labels" if a.labels else ""))
     out = a.out or a.inp.replace(".jsonl", suffix + ".csv")
     r.to_csv(out, index=False)
     pd.set_option("display.width", 250); pd.set_option("display.max_colwidth", 90)
