@@ -111,7 +111,9 @@ def _post(base, api_key, payload, retries):
             if r.status_code in (400, 404):
                 print(f"  endpoint refused ({r.status_code}): {r.text[:200]}", flush=True)
                 return None
-            r.raise_for_status()
+            if r.status_code >= 400:  # keep the server's reason (e.g. which budget refused)
+                last = f"HTTP {r.status_code}: {r.text[:300]}"
+                time.sleep(2 ** attempt); continue
             return r.json()
         except Exception as e:  # noqa
             last = str(e); time.sleep(2 ** attempt)
